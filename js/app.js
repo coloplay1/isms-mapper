@@ -540,7 +540,7 @@ function renderHome(){
         <h3>只需要文件範本</h3>
         <p>${nDocs} 份 Word／Excel，依手冊、政策、程序、表單、紀錄五層架構，可填入公司名稱後下載。</p>
         <div class="hacts"><button class="btn primary" data-goto="docs">瀏覽文件範本</button></div>
-        <p class="hmini">不確定怎麼用？<a href="${GUIDE_URL}" target="_blank" rel="noopener">看使用指南（PDF，18 頁）</a></p>
+        <p class="hmini">不確定怎麼用？<a href="guide/" target="_blank" rel="noopener">看使用指南</a>（18 頁，可依頁次瀏覽；也有 <a href="${GUIDE_URL}" target="_blank" rel="noopener">PDF</a>）</p>
       </article>
     </section>
     <section class="panel hcreate" id="pp-create" ${pick==="create"?"":"hidden"} aria-labelledby="hcTitle">
