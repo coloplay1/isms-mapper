@@ -530,7 +530,7 @@ function renderHome(){
         <p class="note" style="margin:12px 0 0">還沒有自己的格式？可下載<a href="${TPL_BASE}isms-soa-risk-template.xlsx" download>空白範本</a>或<a href="${TPL_BASE}isms-soa-risk-example.xlsx" download>填寫範例</a>，填好後再匯入。</p>
       </div>
       </div>
-      <p class="guidehint" style="margin:10px 0 0"><span>不確定怎麼用？<a href="guide/" target="_blank" rel="noopener">看使用指南</a>（18 頁，可依頁次瀏覽；也有 <a href="${GUIDE_URL}" target="_blank" rel="noopener">PDF</a>）</span><span class="ghsep" aria-hidden="true">｜</span><span>只需要文件？<a href="#" data-goto="docs">下載 ${nDocs} 份文件範本</a>直接編輯</span></p>
+      <p class="guidehint" style="margin:10px 0 0"><span>不確定怎麼用？<a href="guide/" target="_blank" rel="noopener">看使用指南</a>（18 頁，可依頁次瀏覽；也有 <a href="${GUIDE_URL}" target="_blank" rel="noopener">PDF</a>）</span><span class="ghsep" aria-hidden="true">｜</span><span>只需要文件？<a href="#" data-goto="docs">${nDocs} 份文件範本</a>可空白下載、自動帶入公司名稱，或產生 AI 提示詞</span></p>
     </section>
   </div>`;
   const v=$("#view-home");
