@@ -216,3 +216,20 @@ test("手機寬度、深色模式：每個分頁都沒有左右捲動", async ()
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("網頁版使用指南：目錄可跳頁、方向鍵翻頁，手機寬度沒有左右捲動", async () => {
+  const { pg, ctx, errors } = await open();
+  await pg.goto(base + "guide/#p5");
+  await pg.waitForTimeout(500);
+  assert.equal(await pg.locator(".page").count(), await pg.locator(".gnav-l a").count(), "每頁都在目錄");
+  assert.equal(await pg.locator(".gnav-l a.cur").getAttribute("data-n"), "5", "網址頁碼跳到第 5 頁");
+  await pg.keyboard.press("ArrowRight");
+  assert.equal(await pg.locator(".gnav-l a.cur").getAttribute("data-n"), "6", "方向鍵下一頁");
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.waitForTimeout(200);
+  await pg.selectOption("#gSel", { index: 16 });
+  assert.equal(await pg.evaluate(() => location.hash), "#pD1", "下拉選單跳到第 17 頁");
+  assert.ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "手機寬度不超出");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

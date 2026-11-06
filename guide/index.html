@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISMS 條款對照台 使用指南</title>
+<meta name="description" content="ISMS 條款對照台的使用指南：依熟悉程度分成第一次導入、已有 Excel 資料、年度維運與顧問三條路線。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 29C2 27 0 20 5 14' fill='none' stroke='%234fae9f' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='16' r='13' fill='%23164a5c'/%3E%3Ctext x='18' y='20.5' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='11.5' fill='%23fff'%3E27k%3C/text%3E%3Ccircle cx='28' cy='4' r='2.6' fill='%234fae9f'/%3E%3C/svg%3E">
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#16232a;--muted:#55666d;--line:#d6dedd;--bg:#f3f6f5;--teal:#0e5a6b;--teal-soft:#dcebee;--amber:#9a5a12;--amber-soft:#f8ead6;--plum:#5b4ba8;--plum-soft:#e9e5f7;--seal:#b0442c;--ok:#1c6e61}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans CJK TC","Noto Sans TC",sans-serif;color:var(--ink);font-size:9.6pt;line-height:1.65;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:15mm 17mm 14mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+h1,h2,h3,.serif{font-family:"Noto Serif CJK TC","Noto Serif TC",serif;font-weight:700;letter-spacing:.01em}
+h2{font-size:17pt;margin:0 0 2mm;line-height:1.3}
+h3{font-size:11.5pt;margin:5mm 0 1.5mm;line-height:1.35}
+p{margin:0 0 2.2mm}
+.lede{color:var(--muted);font-size:10pt;margin-bottom:4mm}
+.run{display:flex;align-items:center;gap:3mm;font-size:8pt;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:2.5mm;margin-bottom:5mm}
+.run .tag{color:#fff;padding:.6mm 2.6mm;border-radius:1mm;font-weight:700;letter-spacing:.05em}
+.run .sp{margin-left:auto}
+.foot{position:absolute;left:17mm;right:17mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted)}
+.A .tag{background:var(--teal)} .B .tag{background:var(--amber)} .C .tag{background:var(--plum)} .G .tag{background:#47565c}
+.shot{border:1px solid var(--line);border-radius:1.5mm;overflow:hidden;background:#fff;box-shadow:0 .6mm 2mm rgba(20,40,40,.08)}
+.shot img{display:block;width:100%}
+.cap{font-size:7.8pt;color:var(--muted);margin:1.2mm 0 0}
+.row{display:flex;gap:6mm;align-items:flex-start}
+.col{flex:1;min-width:0}
+.side{flex:0 0 58mm}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding-left:9mm;margin-bottom:2.6mm}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:.2mm;width:5.6mm;height:5.6mm;border-radius:50%;background:var(--c,var(--teal));color:#fff;font-weight:700;font-size:8pt;display:grid;place-items:center}
+.steps b{display:block}
+.B .steps{--c:var(--amber)} .C .steps{--c:var(--plum)}
+.tip{border-radius:1.5mm;padding:2.6mm 3.4mm;font-size:8.8pt;margin:3mm 0;background:var(--teal-soft)}
+.tip b{color:var(--teal)}
+.warn{background:#fbe9e4}.warn b{color:var(--seal)}
+.B .tip{background:var(--amber-soft)}.B .tip b{color:var(--amber)}
+.C .tip{background:var(--plum-soft)}.C .tip b{color:var(--plum)}
+.tip.warn{background:#fbe9e4}.tip.warn b{color:var(--seal)}
+table{border-collapse:collapse;width:100%;font-size:8.6pt}
+th,td{border-bottom:1px solid var(--line);padding:1.6mm 2mm;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700;font-size:8.2pt;color:#33444b}
+.mono{font-family:"Noto Sans Mono CJK TC",ui-monospace,monospace;font-size:8.2pt;color:var(--teal)}
+.kbd{display:inline-block;border:1px solid #b9c6c5;border-bottom-width:2px;border-radius:1mm;padding:0 1.6mm;font-size:8pt;background:#fff;white-space:nowrap;line-height:1.5}
+.pill{display:inline-block;border-radius:5mm;padding:0 2.2mm;font-size:7.8pt;font-weight:700}
+.p-a{background:var(--teal-soft);color:var(--teal)}.p-b{background:var(--amber-soft);color:var(--amber)}.p-c{background:var(--plum-soft);color:var(--plum)}
+/* 封面 */
+.cover{padding:0;background:#1d4655;color:#fff}
+.cover .cvhero{display:block;width:100%;height:auto}
+.cover .inner{padding:11mm 22mm 0;flex:1;display:flex;flex-direction:column}
+.cover .kicker{font-size:9.5pt;letter-spacing:.3em;color:#a9d3da}
+.cover h1{font-size:30pt;line-height:1.2;margin:3mm 0 3mm}
+.cover .sub{font-size:12pt;color:#d5ebee;max-width:160mm;margin:0}
+.cover .routes{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:10mm}
+.cover .r{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:2mm;padding:5mm}
+.cover .r .lt{font-size:22pt;font-family:"Noto Serif CJK TC",serif;font-weight:700;line-height:1}
+.cover .r b{display:block;font-size:11pt;margin:3mm 0 1mm}
+.cover .r span{font-size:8.6pt;color:#cfe3e6;line-height:1.55;display:block}
+.cover .r.a .lt{color:#7fd0dc}.cover .r.b .lt{color:#f2c27c}.cover .r.c .lt{color:#c2b6f4}
+.cover .bottom{margin-top:auto;padding:0 22mm 14mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:8.6pt;color:#a9c9ce}
+/* 路線選擇 */
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:2mm 0 3mm}
+.pick .card{border:1px solid var(--line);border-top:2mm solid var(--c);border-radius:1.5mm;padding:4mm;background:#fff}
+.pick .card h3{margin:0 0 1mm;color:var(--c)}
+.pick .card .who{font-size:8.6pt;color:var(--muted);margin-bottom:2mm}
+.pick .card ul{margin:0;padding-left:4.2mm;font-size:8.6pt}
+.pick .card .go{display:block;text-decoration:none;margin-top:2.5mm;font-size:8.2pt;font-weight:700;color:var(--c)}
+/* 8 步 */
+.road8{display:grid;grid-template-columns:repeat(8,1fr);margin:3mm 0 1mm;position:relative}
+.road8::before{content:"";position:absolute;left:6%;right:6%;top:4.3mm;height:.7mm;background:var(--line)}
+.road8 div{position:relative;text-align:center;font-size:7.8pt;color:var(--muted)}
+.road8 i{display:grid;place-items:center;margin:0 auto 1mm;width:9mm;height:9mm;border-radius:50%;background:#fff;border:.6mm solid var(--teal);color:var(--teal);font-style:normal;font-weight:700;font-size:9pt}
+.road8 b{display:block;color:var(--ink);font-size:8.2pt}
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm 6mm}
+.gloss div{border-left:.8mm solid var(--teal-soft);padding-left:2.6mm;font-size:8.6pt}
+.gloss b{display:block;font-size:9.2pt}
+.check li{margin-bottom:1.2mm}
+.check{list-style:none;padding:0;margin:0;columns:2;column-gap:7mm;font-size:8.6pt}
+.check li::before{content:"□";margin-right:1.6mm;color:var(--teal);font-weight:700}
+.check li{break-inside:avoid}
+.learn0{border:1px solid var(--line);border-left:3px solid #47565c;border-radius:2mm;padding:3mm 4mm;margin:4mm 0 0;background:#f6f8f8}
+.learn0 .lh{display:flex;flex-wrap:wrap;gap:1mm 4mm;align-items:baseline;margin-bottom:2mm}.learn0 .lh b{font-size:10.5pt}.learn0 .lh span{font-size:8pt;color:var(--muted)}
+.learn0 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.learn0 li{font-size:8pt;line-height:1.55;color:var(--muted)}.learn0 li b{display:block;color:var(--ink);font-size:9pt;margin-bottom:.5mm}
+.learn0 li i{float:left;font-style:normal;width:5mm;height:5mm;border-radius:50%;border:1.5px solid #47565c;color:#47565c;display:grid;place-items:center;font-size:7.5pt;font-weight:700;margin:0 1.5mm 0 0}
+
+.mk{display:inline-grid;place-items:center;width:4.3mm;height:4.3mm;border-radius:50%;background:#d63424;color:#fff;font-size:7pt;font-weight:700;font-style:normal;line-height:1;vertical-align:-.6mm;margin:0 .6mm}
+a.jl{color:var(--teal);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--teal)}
+.pg{font-size:7pt;color:var(--muted)}
+.tight td,.tight th{padding:1.05mm 2mm}
+.learn0 p{font-size:7.5pt;color:var(--muted);margin:2mm 0 0}
+</style>
+<style media="screen">
+html{scroll-padding-top:16px}
+body{background:#e6ecea;font-size:9.6pt}
+.gnav{position:fixed;left:0;top:0;bottom:0;width:270px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5;font-size:14px;line-height:1.45}
+.gnav-h{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.gnav-h b{display:block;font-size:16px;font-family:"Noto Serif TC","Noto Serif CJK TC",serif}
+.gnav-h div{display:flex;gap:12px;margin-top:6px;font-size:13px}
+.gnav a,.gbar a{color:var(--teal)}
+.gnav-l{overflow:auto;padding:8px 8px 24px;flex:1}
+.gnav-g{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin:12px 10px 4px}
+.gnav-l a{display:flex;gap:8px;padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+.gnav-l a span{flex:none;width:22px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.gnav-l a:hover{background:var(--bg)}
+.gnav-l a.cur{background:var(--teal-soft);color:var(--teal);font-weight:700}
+.gnav-l a.cur span{color:var(--teal)}
+.gmain{margin-left:270px;padding:24px 16px 48px}
+.page{margin:0 auto 24px;background:#fff;box-shadow:0 2px 10px rgba(20,40,40,.12);zoom:var(--z,1)}
+.gbar{display:none}
+@media (max-width:900px){
+  .gnav{display:none}
+  .gmain{margin-left:0;padding:64px 0 32px}
+  .page{margin-bottom:14px}
+  html{scroll-padding-top:60px}
+  .gbar{display:flex;position:fixed;top:0;left:0;right:0;z-index:5;gap:10px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
+  .gbar select{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  .gbar a{white-space:nowrap}
+}
+</style>
+<style media="print">.gnav,.gbar{display:none}.gmain{margin:0;padding:0}</style>
+</head>
+<body>
+<nav class="gnav" aria-label="頁次">
+  <div class="gnav-h"><b>ISMS 條款對照台 使用指南</b><div><a href="../">開啟工具</a><a href="../docs/user-guide.pdf?v=1.44.0">下載 PDF</a></div></div>
+  <div class="gnav-l"><a href="#p1" data-n="1"><span>1</span>封面</a><div class="gnav-g">開始前</div><a href="#p2" data-n="2"><span>2</span>先選一條路線</a><a href="#p3" data-n="3"><span>3</span>工具裡的導入進度：8 個步驟</a><a href="#p4" data-n="4"><span>4</span>三個實用管理模型，在工具的哪裡</a><div class="gnav-g">路線 A</div><a href="#pA1" data-n="5"><span>5</span>建立專案，讓總覽帶路</a><a href="#pA2" data-n="6"><span>6</span>看懂總覽：進度與下一步</a><a href="#pA3" data-n="7"><span>7</span>確認風險準則，再新增風險</a><a href="#pA4" data-n="8"><span>8</span>評估與處理一個風險</a><a href="#pA5" data-n="9"><span>9</span>完成適用性聲明（SoA）</a><a href="#pA6" data-n="10"><span>10</span>文件、核准、稽核與改善</a><a href="#pA7" data-n="11"><span>11</span>稽核前（一）：準備度與反向查詢</a><a href="#pA8" data-n="12"><span>12</span>稽核前（二）：模擬抽查</a><div class="gnav-g">路線 B</div><a href="#pB1" data-n="13"><span>13</span>從 Excel 匯入，找出缺口</a><a href="#pB2" data-n="14"><span>14</span>匯入後最常見的缺口</a><div class="gnav-g">路線 C</div><a href="#pC1" data-n="15"><span>15</span>每年一次：建立新年度</a><a href="#pC2" data-n="16"><span>16</span>與去年比較，準備管理審查</a><div class="gnav-g">附錄</div><a href="#pD1" data-n="17"><span>17</span>文件範本：下載、自動帶入與 AI 提示詞</a><a href="#p18" data-n="18"><span>18</span>想做什麼，去哪裡</a></div>
+</nav>
+<div class="gbar"><select id="gSel" aria-label="跳到頁次"><option value="p1">1・封面</option><option value="p2">2・開始前｜先選一條路線</option><option value="p3">3・開始前｜工具裡的導入進度：8 個步驟</option><option value="p4">4・開始前｜三個實用管理模型，在工具的哪裡</option><option value="pA1">5・路線 A｜建立專案，讓總覽帶路</option><option value="pA2">6・路線 A｜看懂總覽：進度與下一步</option><option value="pA3">7・路線 A｜確認風險準則，再新增風險</option><option value="pA4">8・路線 A｜評估與處理一個風險</option><option value="pA5">9・路線 A｜完成適用性聲明（SoA）</option><option value="pA6">10・路線 A｜文件、核准、稽核與改善</option><option value="pA7">11・路線 A｜稽核前（一）：準備度與反向查詢</option><option value="pA8">12・路線 A｜稽核前（二）：模擬抽查</option><option value="pB1">13・路線 B｜從 Excel 匯入，找出缺口</option><option value="pB2">14・路線 B｜匯入後最常見的缺口</option><option value="pC1">15・路線 C｜每年一次：建立新年度</option><option value="pC2">16・路線 C｜與去年比較，準備管理審查</option><option value="pD1">17・附錄｜文件範本：下載、自動帶入與 AI 提示詞</option><option value="p18">18・附錄｜想做什麼，去哪裡</option></select><a href="../docs/user-guide.pdf?v=1.44.0">PDF</a><a href="../">工具</a></div>
+<main class="gmain">
+<!-- 1 封面 -->
+<section id="p1" class="page cover" data-n="1">
+  <img class="cvhero" src="img/banner.webp" alt="ISMS 條款對照台：從工作情境到 SoA 的 ISO 27001 導入工具">
+  <div class="inner">
+    <div class="kicker">ISO/IEC 27001:2022 ・ 含 Amd 1:2024</div>
+    <h1>使用指南</h1>
+    <p class="sub">從第一次導入到每年維運：依你對 ISMS 的熟悉程度，選一條路線開始。</p>
+    <div class="routes">
+      <div class="r a"><div class="lt">A</div><b>第一次導入</b><span>剛接下 ISMS 任務，不確定從哪裡開始。照著總覽的「下一步建議」一步一步做。</span></div>
+      <div class="r b"><div class="lt">B</div><b>手上已有資料</b><span>已經有 SoA 或風險評鑑表 Excel，想檢查有沒有缺口、轉成可持續維護的專案。</span></div>
+      <div class="r c"><div class="lt">C</div><b>年度維運與顧問</b><span>已通過驗證或同時輔導多家公司。建立新年度、與去年比較、追蹤改善事項。</span></div>
+    </div>
+  </div>
+  <div class="bottom"><span>coloplay1.github.io/isms-mapper</span><span>對應版本 1.44 ・ 2026 年 10 月</span></div>
+</section>
+
+<!-- 2 怎麼讀 -->
+<section id="p2" class="page G" data-n="2">
+  <div class="run"><span class="tag">開始前</span><span>這份指南怎麼讀</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>先選一條路線</h2>
+  <p class="lede">三條路線用的是同一套工具，差別在起點。不確定的話從 A 開始；B、C 會用到 A 介紹過的畫面。</p>
+  <div class="pick">
+    <div class="card" style="--c:var(--teal)"><h3>A 第一次導入</h3><div class="who">IT 或行政人員第一次負責 ISMS</div>
+      <ul><li>建立專案、確認風險準則</li><li>從常見情境新增風險</li><li>完成適用性聲明（SoA）</li><li>內部稽核後追蹤改善</li><li>稽核前自我檢查與抽查</li></ul><a class="go" href="#pA1">第 5–12 頁 →</a></div>
+    <div class="card" style="--c:var(--amber)"><h3>B 手上已有資料</h3><div class="who">已有 Excel 版 SoA、風險評鑑表</div>
+      <ul><li>從 Excel 匯入並看匯入報告</li><li>依下一步建議補齊缺口</li><li>匯出含文件管制的 Excel</li></ul><a class="go" href="#pB1">第 13–14 頁 →</a></div>
+    <div class="card" style="--c:var(--plum)"><h3>C 年度維運與顧問</h3><div class="who">已驗證、或同時管理多家公司</div>
+      <ul><li>建立新年度、與去年比較</li><li>產出管理審查輸入資料</li><li>多專案與備份管理</li></ul><a class="go" href="#pC1">第 15–16 頁 →</a></div>
+  </div>
+  <div class="learn0"><div class="lh"><b>還沒要導入，只想先了解 ISMS？</b><span>約 30 分鐘，前三步只看範例、不會儲存資料。條款說明為自行撰寫的摘要，正式導入或準備證照請參照標準本文</span></div>
+    <ol>
+      <li><i>1</i><b>看懂整體流程</b>首頁預覽「導入初期」範例公司，對照總覽的 8 個步驟</li>
+      <li><i>2</i><b>從工作找條款</b>到「案例搜尋」輸入「同事離職」，看對應哪些控制措施</li>
+      <li><i>3</i><b>比較兩家公司</b>再預覽「驗證稽核前」，看差在風險、SoA 與稽核紀錄</li>
+      <li><i>4</i><b>自己試做一次</b>建立練習專案，照路線 A 與下一步建議做</li>
+    </ol></div>
+  <h3>使用前要知道的兩件事</h3>
+  <div class="row">
+    <div class="col tip"><b>資料只存在你的瀏覽器</b><br>不需註冊、不會上傳。換電腦或清除瀏覽資料前，請到「專案管理」匯出專案檔（JSON）。修改累積較多時，畫面上方會提醒備份。</div>
+    <div class="col tip"><b>只提示，不代替判定</b><br>產業建議、連動檢查與下一步建議都只標出問題。適用與否仍依你的風險評鑑結果決定，按下按鈕才會修改，而且可以復原。</div>
+  </div>
+  <h3>十個分頁各做什麼 <span class="pg" style="font-family:sans-serif;font-weight:400">點分頁名稱可跳到說明頁</span></h3>
+  <table class="tight">
+    <tr><th style="width:26mm">分頁</th><th>用途</th><th style="width:30mm">對應條款</th></tr>
+    <tr><td><a class="jl" href="#pA1">首頁</a> <span class="pg">p.5</span></td><td>建立新專案、匯入 Excel 或專案檔、預覽範例</td><td>—</td></tr>
+    <tr><td><a class="jl" href="#pA2">總覽</a> <span class="pg">p.6</span></td><td>重點數字卡、整體狀況、導入進度（8 步）、下一步建議、熱圖與負責人工作量（含協辦）</td><td>全部</td></tr>
+    <tr><td><a class="jl" href="#pA3">風險評鑑</a> <span class="pg">p.7</span></td><td>風險準則、風險登錄、處理計畫、與 SoA 的連動檢查</td><td>6.1.2、6.1.3</td></tr>
+    <tr><td><a class="jl" href="#pA5">附錄 A 確認</a> <span class="pg">p.9</span></td><td>93 項控制措施的適用性、理由、執行狀態、負責人、證據</td><td>6.1.3 d（SoA）</td></tr>
+    <tr><td><a class="jl" href="#pA6">條款 4–10</a> <span class="pg">p.10</span></td><td>管理系統本文條款的執行狀態</td><td>4–10</td></tr>
+    <tr><td><a class="jl" href="#pA7">稽核準備</a> <span class="pg">p.11–12</span></td><td>從稽核員的角度檢查、反向查詢、模擬抽查證據、列印送審確認單</td><td>9.2、附錄 A</td></tr>
+    <tr><td><a class="jl" href="#pA6">改善追蹤</a> <span class="pg">p.10</span></td><td>稽核發現、管理審查決議、矯正措施，追蹤到確認有效</td><td>9.2、9.3、10</td></tr>
+    <tr><td>案例搜尋</td><td>用日常說法查條款，例如「同事離職」「廠商遠端」</td><td>附錄 A</td></tr>
+    <tr><td><a class="jl" href="#pD1">文件範本</a> <span class="pg">p.10、17</span></td><td>32 份範本：下載空白版、自動帶入公司資料、AI 提示詞</td><td>7.5</td></tr>
+    <tr><td><a class="jl" href="#pC1">專案管理</a> <span class="pg">p.15</span></td><td>專案設定、建立新年度、與去年比較、文件管制、備份</td><td>7.5、9.3</td></tr>
+  </table>
+  <div class="foot"><span>開始前</span><span>2</span></div>
+</section>
+
+<!-- 3 觀念 -->
+<section id="p3" class="page G" data-n="3">
+  <div class="run"><span class="tag">開始前</span><span>基本觀念</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>工具裡的導入進度：8 個步驟</h2>
+  <p class="lede">總覽最上方的步驟圖示依專案資料自動判斷完成與否。順序可以交錯，不必等前一步全部做完。</p>
+  <div class="road8">
+    <div><i>1</i><b>範圍</b>4.3</div><div><i>2</i><b>準則</b>6.1.2 a</div><div><i>3</i><b>風險評鑑</b>6.1.2</div><div><i>4</i><b>處理・SoA</b>6.1.3</div>
+    <div><i>5</i><b>核准</b>6.1.3 e、f</div><div><i>6</i><b>落實</b>8、附錄 A</div><div><i>7</i><b>稽核</b>4–10、9.2、9.3</div><div><i>8</i><b>改善</b>10</div>
+  </div>
+  <table style="margin-top:4mm">
+    <tr><th style="width:9mm">步</th><th style="width:44mm">要做的事</th><th>怎樣算完成</th></tr>
+    <tr><td>1</td><td>決定驗證範圍與業務特性</td><td>填了驗證範圍，並選擇產業或業務特性</td></tr>
+    <tr><td>2</td><td>訂定風險評鑑準則</td><td>在「調整準則」按過「確認並套用」（新專案帶入的預設值不算）</td></tr>
+    <tr><td>3</td><td>識別與評估風險</td><td>已確認風險清單涵蓋驗證範圍，且每個風險都有可能性與衝擊分數、沒有待重新評估</td></tr>
+    <tr><td>4</td><td>決定風險處理與適用性</td><td>93 項都已判定、不適用的都有理由、風險與 SoA 沒有衝突</td></tr>
+    <tr><td>5</td><td>核准 SoA 與處理計畫</td><td>文件管制狀態為「已核准」，需核准的殘餘風險都已由擁有者核准</td></tr>
+    <tr><td>6</td><td>落實控制措施</td><td>適用的控制措施都已實施或已驗證</td></tr>
+    <tr><td>7</td><td>條款、內部稽核、管理審查</td><td>條款 4–10 都已實施或已驗證</td></tr>
+    <tr><td>8</td><td>改善事項結案</td><td>內部稽核已完成，且改善事項都「已確認有效」</td></tr>
+  </table>
+  <h3>名詞小辭典</h3>
+  <div class="gloss">
+    <div><b>適用性聲明（SoA）</b>列出附錄 A 每一項控制措施適用或不適用、理由與實施情形。驗證稽核必看。</div>
+    <div><b>風險評鑑準則</b>可能性 × 衝擊的分數，到幾分可以接受、幾分要處理。需經管理階層核准。</div>
+    <div><b>固有風險／殘餘風險</b>固有是目前的風險；殘餘是採取處理措施之後預期剩下的風險。</div>
+    <div><b>風險擁有者</b>對這個風險負責、核准處理方式與殘餘風險的人，通常是業務主管。</div>
+    <div><b>風險 vs. 事件</b>風險是「可能發生」的事；已發生的叫資安事件，登錄在改善追蹤，並作為評估可能性的依據。</div>
+    <div><b>不符合 vs. 觀察</b>不符合是未達到要求，須原因分析與矯正措施（10.2）；觀察是可能演變成問題的提醒。</div>
+    <div><b>管理審查（9.3）</b>管理階層定期檢討 ISMS 的會議。年度比較可以產出會議的輸入資料。</div>
+    <div><b>Amd 1:2024</b>2024 年增修：條款 4.1 要判斷氣候變遷是否為相關議題，4.2 註記利害關係者可能有氣候要求。</div>
+  </div>
+  <div class="foot"><span>開始前</span><span>3</span></div>
+</section>
+
+
+<!-- 4 三張圖 -->
+<section id="p4" class="page G" data-n="4">
+  <div class="run"><span class="tag">開始前</span><span>三個實用管理模型</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>三個實用管理模型，在工具的哪裡</h2>
+  <p class="lede">導入與維運 ISMS 最常用的三個模型：PDCA、風險管理流程與產品生命週期。在工具裡它們都是「活的圖」：依專案資料顯示進度，點一下就能看說明或篩選出要處理的項目。</p>
+  <div class="row">
+    <div class="side" style="flex-basis:52mm"><div class="shot"><img src="img/pdca.webp" loading="lazy"></div></div>
+    <div class="col">
+      <h3 style="margin-top:0">1　PDCA 循環（條款 4–10 分頁上方）</h3>
+      <p>條款 4–10 依 Plan、Do、Check、Act 分組，圓環顯示各階段的完成情形，點一段可看對應條款。</p>
+      <p>工具也把 Act 接回下一輪 Plan：改善追蹤記錄稽核發現與矯正措施；建立新年度時，未結案事項會帶入，年度比較則成為下次管理審查的輸入。</p>
+    </div>
+  </div>
+  <h3>2　風險管理流程（風險評鑑頁上方）</h3>
+  <div class="shot"><img src="img/riskflow.webp" loading="lazy"></div>
+  <p class="cap">依 ISO/IEC 27005、ISO 31000：建立全景 →〔風險評鑑：識別 → 分析 → 評估〕→〔風險處理：處理 → 接受〕，下方是貫穿每一步的「溝通與諮詢」「記錄與報告」「監督與審查」。綠色打勾是已完成，紅色是有風險卡在這一步。點任一步驟會顯示說明與可直接做的動作，有待處理的風險時同時篩選下方清單。</p>
+  <h3>3　產品／服務生命週期（附錄 A 頁上方）</h3>
+  <div class="shot"><img src="img/lifecycle.webp" loading="lazy"></div>
+  <p class="cap">依 ISO/IEC 24748 的生命週期概念整理（階段與控制措施的對應為本工具歸納，非標準規定；最直接相關的是 A.8.25 安全開發生命週期）：需求 → 設計開發 → 查證確證 → 轉移上線 → 監控營運 → 重新評估 → 處置退休。每個階段列出相關控制措施與實施進度；查證確證未通過時回到設計開發。</p>
+  <div class="tip"><b>什麼時候用生命週期檢視？</b>　IT 人員問「新系統要上線，該注意哪些控制措施？」「舊伺服器要報廢，要留什麼紀錄？」時，點對應的階段就能列出來。它只是另一種分組方式，不會改變適用性判定。</div>
+  <div class="foot"><span>開始前</span><span>4</span></div>
+</section>
+<!-- 4 A1 -->
+<section id="pA1" class="page A" data-n="5">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 1／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>建立專案，讓總覽帶路</h2>
+  <p class="lede">一個專案代表一家公司或一次驗證。建好之後，大部分時間只要看總覽的「下一步建議」。</p>
+  <div class="shot"><img src="img/home.webp" loading="lazy"></div>
+  <p class="cap">首頁：先選要做什麼（看範例、建立專案或匯入既有資料），下方就顯示對應的內容。圖為「開始導入我們公司」。</p>
+  <div class="row" style="margin-top:4mm">
+    <div class="col">
+      <ol class="steps">
+        <li><b>填專案名稱與驗證範圍</b>範圍寫成一句話：哪些業務、在哪裡、用哪些系統。之後可在「專案管理」修改。</li>
+        <li><b>展開「產業與業務特性」（選填）</b>選產業會帶入常見特性，附錄 A 會用紫色底線標出建議優先關注的項目，並列出相關法規。</li>
+        <li><b>選附錄 A 起始狀態</b>第一次導入選「全部未決定」，逐項判定；已經很熟悉的可以選「預設全部適用」，再挑出要排除的項目。</li>
+        <li><b>按「建立專案」</b>會直接進入總覽。</li>
+      </ol>
+    </div>
+    <div class="side tip"><b>不知道怎麼填？</b><br>先在首頁點「先看範例公司怎麼做」，預覽同產業的範例公司，看「驗證稽核前」階段長什麼樣子，再回來建立自己的專案。</div>
+  </div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>5</span></div>
+</section>
+
+<!-- 5 A2 -->
+<section id="pA2" class="page A" data-n="6">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 2／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>看懂總覽：進度與下一步</h2>
+  <p class="lede">最上面四張數字卡回答「做到哪、還缺什麼」，接著是整體狀況與 8 步的導入進度，再往下是依急迫程度排序的待辦。卡片與按鈕點了就到對應的畫面。</p>
+  <div class="shot"><img src="img/overview_strip.webp" loading="lazy"></div>
+  <p class="cap">數字卡：已實施比例、未決定適用性、逾期處理計畫、稽核準備可能不符合，紅字代表要處理，點卡片直接列出相關項目。下方是 93 項控制措施的狀態分布與四個主題的進度。</p>
+  <div class="shot" style="margin-top:3mm"><img src="img/overview_steps.webp" loading="lazy"></div>
+  <p class="cap">導入進度：目前在第 6 步，圓點下方標出還沒完成的項目數，明細依原因分組列出這一步要處理的項目。</p>
+  <div class="row" style="margin-top:4mm">
+    <div class="col">
+      <h3 style="margin-top:0">導入進度</h3>
+      <p>實心打勾是已完成，空心粗框是目前步驟。圓點下方的標籤是這一步還沒完成的項目數，紅底代表逾期或衝突，不用點開就知道哪裡還缺。</p>
+      <p>點任一個圓點，下方會依原因分組列出這一步還沒完成的項目（例如「計畫逾期」「部分實施」），點項目直接開啟處理；按「前往附錄 A →」這類按鈕會帶著篩選前往對應分頁，例如只顯示「適用但未實施」的控制措施。</p>
+      <h3>下一步建議的順序</h3>
+      <p><span class="pill" style="background:#fbe9e4;color:#b0442c">紅</span> 逾期的改善事項、風險與 SoA 衝突 → <span class="pill p-a">藍</span> 待評估、待判定 → 其他提醒。處理完一項，清單會自動換下一項。</p>
+    </div>
+    <div class="side">
+      <div class="tip"><b>建議的工作節奏</b><br>每次打開工具，先看總覽第 1 項建議；做完回到總覽，再做下一項。不需要記住每個分頁的用途。</div>
+      <div class="tip">展開最下方「進度怎麼判斷」，可以看到每一步的完成條件。</div>
+      <div class="tip"><b>左側選單的數字</b><br>紅色是逾期或可能不符合的數量；附錄 A、條款 4–10 旁的淺色數字是還沒判定或還沒實施的項目數。選單最下方的「收合選單」可以縮成只剩圖示。</div>
+    </div>
+  </div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>6</span></div>
+</section>
+
+<!-- 6 A3 -->
+<section id="pA3" class="page A" data-n="7">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 3／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>確認風險準則，再新增風險</h2>
+  <p class="lede">準則要在評鑑風險之前定好（6.1.2 a），不然每個人評分的標準不一樣，分數就沒有意義。</p>
+  <div class="row">
+    <div class="side"><div class="shot"><img src="img/criteria.webp" loading="lazy" style="height:92mm;object-fit:cover;object-position:top"></div><p class="cap">「調整準則」：等級、分數範圍、處理原則，以及各級定義。</p></div>
+    <div class="col">
+      <ol class="steps">
+        <li><b>選預設組合或自訂等級</b>四級（低／中／高／極高）或三級。每級設定分數上限與處理原則：可接受、需擁有者核准、不可接受。</li>
+        <li><b>寫下可能性與衝擊的定義</b>按「填入參考定義」先帶入範例，再改成公司自己的數字，例如「損失小於 10 萬元」「多部門中斷約 1 天」。</li>
+        <li><b>按「確認並套用」</b>導入進度第 2 步會打勾。準則內容會匯出到 Excel 的「風險評鑑準則」工作表，請交管理階層核准。</li>
+      </ol>
+      <div class="tip"><b>定義寫清楚的好處</b><br>之後評風險時，選了可能性與衝擊，下方會直接顯示該級的定義，評分的人不用另外翻文件。</div>
+    </div>
+  </div>
+  <h3>從常見情境新增風險</h3>
+  <div class="row">
+    <div class="col">
+      <ol class="steps">
+        <li><b>風險評鑑 →「新增風險」</b>輸入關鍵字，或點「離職」「勒索」「釣魚」等常見情境。還沒有任何風險時，登錄表裡也有「新增風險」與「前往案例搜尋」按鈕。</li>
+        <li><b>挑一個情境按「建立」</b>帶入描述、威脅與建議的控制措施；已登錄過的會標示「已登錄」。</li>
+        <li><b>改寫成公司的情況</b>描述寫成「可能發生」的事件；帶入的威脅只是情境範例。</li>
+        <li><b>檢查涵蓋情形並確認</b>點流程圖的「風險識別」，看機密性、完整性、可用性與業務特性是否都有對應的風險，缺的可一鍵加入建議風險。範圍內的主要資產都檢視過後，按「確認風險識別完成」。</li>
+      </ol>
+      <div class="tip warn"><b>常見誤會</b><br>風險不是「已經發生的事」。去年真的發生過的事件，請登錄在改善追蹤，並把它當成評估可能性的依據：發生過，可能性就不能評「幾乎不會」。</div>
+    </div>
+    <div class="side"><div class="shot"><img src="img/picker.webp" loading="lazy" style="height:78mm;object-fit:cover;object-position:top"></div><p class="cap">新增風險：先挑情境，或建立空白風險。</p></div>
+  </div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>7</span></div>
+</section>
+
+<!-- 7 A4 -->
+<section id="pA4" class="page A" data-n="8">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 4／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>評估與處理一個風險</h2>
+  <p class="lede">風險詳細頁分成「識別、評估、處理」三段，欄位會依你的選擇出現，只需要填當下用得到的。</p>
+  <div class="row">
+    <div class="side" style="flex-basis:45mm"><div class="shot"><img src="img/riskdrawer_top.webp" loading="lazy"></div><p class="cap">① 識別、② 評估：選分數後顯示等級與處理原則。</p></div>
+    <div class="side" style="flex-basis:45mm"><div class="shot"><img src="img/riskdrawer_bottom.webp" loading="lazy"></div><p class="cap">③ 處理：選「降低」才出現控制措施與殘餘風險。</p></div>
+    <div class="col">
+      <ol class="steps">
+        <li><b>識別</b>描述、相關資產、風險擁有者。威脅、脆弱性、現有控制收在「更多細節」，建議也填，風險評鑑表會用到。</li>
+        <li><b>評估</b>選可能性與衝擊，分數 = 兩者相乘。</li>
+        <li><b>處理方式</b>
+          接受：在可接受範圍內，或由擁有者核准承擔。<br>
+          降低：選控制措施、寫計畫與期限。<br>
+          移轉：保險、契約或委外。<br>
+          避免：停止造成風險的活動。</li>
+        <li><b>殘餘風險與核准</b>評估處理後的分數；若仍屬「需核准」等級，勾選擁有者核准。</li>
+      </ol>
+    </div>
+  </div>
+  <h3>風險表上的兩個欄位</h3>
+  <table>
+    <tr><th style="width:24mm">欄位</th><th>意思</th><th style="width:58mm">常見情況</th></tr>
+    <tr><td>進度</td><td>你選的處理狀態：規劃中、處理中、已完成；接受的風險顯示「接受」或「已核准接受」。預計完成日已過會標「逾期 N 天」，30 天內到期標「剩 N 天」，總覽的下一步建議也會提醒</td><td>處理計畫做完，改成「已完成」；來不及就調整期限並記錄原因</td></tr>
+    <tr><td>檢查</td><td>與 SoA 的連動檢查結果。「✓ 無問題」或「待確認 N」，滑鼠移上去看原因</td><td>已完成但殘餘風險仍需核准 → 勾選擁有者核准</td></tr>
+  </table>
+  <div class="tip"><b>追蹤鏈：稽核員會這樣往下追</b><br>風險與控制措施的詳細頁上方有「追蹤鏈」，例如風險會依序檢查識別、評估、處理方式、控制措施、處理計畫、殘餘風險與核准、改善紀錄。斷掉的地方標紅，代表稽核時可能拿不出來；點鏈上的控制措施或改善事項可直接開啟，看完按「← 返回」回來。</div>
+  <div class="tip"><b>評分會被追問的地方</b><br>工具無法判斷分數對不對，但會找出稽核員常追問的矛盾，標在追蹤鏈的「評估」與稽核準備：發生過相關資安事件，可能性卻評得很低；沒寫威脅或脆弱性；所有風險分數都一樣；所有風險都由同一人擁有。確認風險識別完成時，也請填寫確認人。</div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>8</span></div>
+</section>
+
+<!-- 8 A5 -->
+<section id="pA5" class="page A" data-n="9">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 5／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>完成適用性聲明（SoA）</h2>
+  <p class="lede">風險選定的控制措施就是 SoA「適用」的最好理由。先處理連動檢查，再判定其餘項目。</p>
+  <div class="shot"><img src="img/risks_checks.webp" loading="lazy"></div>
+  <p class="cap">風險評鑑：右側連動檢查列出風險用到、但 SoA 還沒判定的控制措施；「全部設為適用」會一次設定並補上理由，可以復原。</p>
+  <div class="shot" style="margin-top:4mm"><img src="img/annex.webp" loading="lazy"></div>
+  <p class="cap">附錄 A 確認：從下一步建議點進來會自動篩選「未決定」的項目。上方的生命週期檢視預設收合，需要時再展開。</p>
+  <div class="row" style="margin-top:3mm">
+    <div class="col">
+      <ol class="steps">
+        <li><b>連動檢查 →「全部設為適用」</b>理由自動填「依風險評鑑結果」。</li>
+        <li><b>判定其餘控制措施</b>每項選適用或不適用，並選理由：風險評鑑結果、法律法規、契約要求、營運需求與最佳實務。</li>
+        <li><b>不適用一定要寫理由</b>沒寫會以紅框標示，這是稽核最常開的缺失之一。</li>
+        <li><b>填執行狀態、負責人、證據位置</b>證據位置欄的灰字是常見證據參考。跨單位執行的填「協辦單位」；標為「已驗證」時記錄確認人，最好不是負責人本人。</li>
+      </ol>
+    </div>
+    <div class="side tip"><b>產業建議重點</b><br>有紫色底線的是依產業與業務特性建議優先關注的項目，只是提示，不會替你判定。點項目可看說明、相關案例與文件範本。</div>
+  </div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>9</span></div>
+</section>
+
+<!-- 9 A6 -->
+<section id="pA6" class="page A" data-n="10">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 6／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>文件、核准、稽核與改善</h2>
+  <div class="row">
+    <div class="col">
+      <h3 style="margin-top:0">文件範本與條款 4–10</h3>
+      <p>「文件範本」分頁依五層架構提供 32 份範本，上方表格列出條款 4–10 一定要保存的文件化資訊。黃色【】的地方改成公司內容即可；也可以一次下載 ZIP。</p>
+      <p>每份範本的<b>「產生文件」</b>可自動帶入公司資料或複製 AI 提示詞，說明見第 17 頁。</p>
+      <p>開啟專案時，每份範本會標示「標準要求」「本專案需要」「尚未判定」「可能不需要」或「選用」，「建立依據」說明原因：條款要求、對應的控制措施判定，以及哪些風險引用它。篩選「本專案需要」，就只看公司要準備的文件。</p>
+      <p>「條款 4–10」逐條記錄執行狀態與證據位置。條款 4.1 記得判斷氣候變遷是否為相關議題（Amd 1:2024），POL-03 範本已附表格。證據位置點進去會展開顯示完整內容。</p>
+      <h3>核准與匯出</h3>
+      <ol class="steps">
+        <li><b>專案管理 → 文件管制資訊</b>填文件編號、版次、編製、審查、核准；核准後狀態改為「已核准」。這些資訊會印在 Excel 每個工作表的表頭。</li>
+        <li><b>匯出稽核用 SoA</b>是正式文件格式（8 欄，統計用公式），可直接提供稽核；<b>匯出工作底稿</b>另含產業建議、關聯風險、風險登錄表、風險評鑑準則、連動檢查、改善追蹤、條款檢核、統計摘要與修改紀錄，供內部追蹤。</li>
+        <li><b>匯出專案檔（JSON）備份</b>換電腦時匯入即可繼續。</li>
+      </ol>
+    </div>
+    <div class="side"><div class="shot"><img src="img/action_drawer.webp" loading="lazy"></div><p class="cap">改善事項：不符合事項依 10.2 填寫。</p></div>
+  </div>
+  <h3>內部稽核之後：改善追蹤</h3>
+  <div class="shot"><img src="img/improve.webp" loading="lazy"></div>
+  <p class="cap">改善追蹤：未結案、逾期、待確認有效一目了然。分頁上方的「這個分頁怎麼用」說明各類型對應的條款，已有改善事項時預設收合。</p>
+  <table style="margin-top:2mm">
+    <tr><th style="width:30mm">類型</th><th>要填</th></tr>
+    <tr><td>不符合事項（10.2）</td><td>立即處置、原因分析、矯正措施；完成後確認有效才結案</td></tr>
+    <tr><td>觀察事項、資安事件檢討</td><td>處理措施；建議填原因分析</td></tr>
+    <tr><td>管理審查決議、改善機會</td><td>處理措施、負責人、完成日期</td></tr>
+  </table>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>10</span></div>
+</section>
+
+<!-- 11 A7 -->
+<section id="pA7" class="page A" data-n="11">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 7／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>稽核前（一）：準備度與反向查詢</h2>
+  <p class="lede">稽核員不看你填了沒有，而是看「拿得出證據嗎、前後說法一致嗎」。驗證稽核前一、兩個月，用「稽核準備」分頁從稽核員的角度檢查一遍。</p>
+  <div class="shot"><img src="img/audit.webp" loading="lazy"></div>
+  <p class="cap">稽核準備的「準備度」：左邊是第一階段（文件審查），右邊是第二階段（實施查核）。每項列出稽核員常問的問題、缺什麼，以及「資料齊全的條件」。</p>
+  <table style="margin-top:3mm">
+    <tr><th style="width:30mm">標示</th><th>意思</th></tr>
+    <tr><td><span class="pill" style="background:#b0442c;color:#fff">可能不符合</span></td><td>缺了必要的東西，例如未判定的控制措施、SoA 未核准、沒做內部稽核或管理審查、處理計畫逾期</td></tr>
+    <tr><td><span class="pill p-b">可能列為觀察</span></td><td>有做但不完整，例如部分實施、沒寫證據位置、證據超過一年沒有確認</td></tr>
+    <tr><td><span class="pill p-a">資料齊全</span></td><td>工具裡填的資料沒有缺口。<b>不代表證據檔案一定存在</b>，請用「模擬抽查」實際確認</td></tr>
+    <tr><td><span class="pill" style="background:#eef1f1;color:#55666d">尚無資料</span></td><td>還沒有資料可查，例如還沒有適用的控制措施；合併列在各階段最下方</td></tr>
+  </table>
+  <h3>反向查詢：從現場看到的東西往回追</h3>
+  <div class="row">
+    <div class="col">
+      <p>稽核員常從一個人、一套系統、一份紀錄或一起事件往回查，最容易發現「文件寫一套、實際做一套」。切到「反向查詢」，選查詢方式後輸入關鍵字，或點下方從專案資料整理出的名稱：</p>
+      <table><tr><th style="width:24mm">從什麼查起</th><th>查出什麼</th></tr>
+        <tr><td>人員</td><td>他負責的控制措施、條款、擁有的風險、改善事項、確認過的項目；訪談前先準備</td></tr>
+        <tr><td>資產或系統</td><td>提到它的風險與處理用的控制措施；查不到代表風險識別可能有缺口</td></tr>
+        <tr><td>文件或證據</td><td>引用它當證據的控制措施與條款，以及文件範本對應的要求</td></tr>
+        <tr><td>事件</td><td>關聯的控制措施與風險；可能性評得很低時標出，可能沒反映這次事件</td></tr></table>
+    </div>
+    <div class="side" style="flex-basis:70mm"><div class="shot"><img src="img/reverse.webp" loading="lazy"></div><p class="cap">事件 I-001 往回查：關聯的控制措施與用到它們的風險。</p></div>
+  </div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>11</span></div>
+</section>
+
+<!-- 12 A8 -->
+<section id="pA8" class="page A" data-n="12">
+  <div class="run"><span class="tag">路線 A</span><span>第一次導入 ・ 8／8</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>稽核前（二）：模擬抽查</h2>
+  <p class="lede">「資料齊全」只代表工具裡的資料沒有缺口。切到「模擬抽查」，像稽核員一樣抽幾項，實際打開證據確認。</p>
+  <div class="row">
+    <div class="col">
+      <ol class="steps">
+        <li><b>選要抽幾項，按「開始抽查」</b>從已實施、已驗證的控制措施抽樣，偏重被高風險引用、2022 新增、從未確認或超過一年未確認的項目；也可以另外抽高風險，追處理計畫。</li>
+        <li><b>逐張打開證據位置</b>確認檔案存在、是最新的，而且真的能證明有在執行。卡片上的提問會依控制措施列出該準備的紀錄；資料在別人手上時，按「複製請求給負責人」，貼到 Email 或 Teams 請對方提供。</li>
+        <li><b>按「證據已確認」或「找不到或已過期」</b>確認的記下今天日期；找不到的自動建立一筆觀察事項，到改善追蹤指定負責人與期限。按錯可以「改回未確認」。</li>
+        <li><b>按「完成抽查」</b>結果存在抽查紀錄，可匯出到 Excel 的「抽查紀錄」工作表。</li>
+      </ol>
+    </div>
+    <div class="side" style="flex-basis:62mm">
+      <div class="tip"><b>確認日期會被用到</b><br>控制措施的追蹤鏈會顯示「2026-10-29 抽查確認」；超過一年沒確認，稽核準備的「執行證據」會列為觀察。</div>
+      <div class="tip warn"><b>不能取代內部稽核</b><br>抽查紀錄可以當作稽核前自我檢查的證據，但正式的內部稽核（9.2）仍需要稽核計畫、具獨立性的稽核員與稽核報告。</div>
+      <div class="tip"><b>送審前：列印送審確認單</b><br>「準備度」上方的「列印送審確認單」把系統判斷整理成一頁，加上工具看不到的確認事項（例如管理階層核准、證據檔案可開啟）與簽名欄，由資安窗口與管理代表簽名留存。</div>
+    </div>
+  </div>
+  <div class="shot" style="margin-top:2mm"><img src="img/spot.webp" loading="lazy"></div>
+  <div class="foot"><span>路線 A ・ 第一次導入</span><span>12</span></div>
+</section>
+
+<!-- 10 B1 -->
+<section id="pB1" class="page B" data-n="13">
+  <div class="run"><span class="tag">路線 B</span><span>手上已有資料 ・ 1／2</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>從 Excel 匯入，找出缺口</h2>
+  <p class="lede">已經用 Excel 做過 SoA 或風險評鑑表的話，不必重新輸入。匯入後工具會檢查兩者是否一致，並告訴你還缺什麼。</p>
+  <div class="row">
+    <div class="col">
+      <ol class="steps">
+        <li><b>首頁 →「我已經有 SoA 或風險表」→「從 Excel 匯入」</b>選 .xlsx 檔。匯入會建立新專案，原本的專案不受影響。</li>
+        <li><b>看匯入報告</b>列出讀到的工作表、控制措施與風險數、是否讀到風險準則，以及略過的列與原因。</li>
+        <li><b>回到總覽，照下一步建議補齊</b>常見的是：補不適用理由、確認風險準則、寫可能性與衝擊定義、指定負責人。</li>
+        <li><b>再匯出</b>得到含文件管制表頭、連動檢查的完整 Excel。</li>
+      </ol>
+      <h3>工具怎麼認你的欄位</h3>
+      <p>依「欄位名稱」辨識，不看欄位順序。以下寫法都認得：</p>
+      <table>
+        <tr><th style="width:24mm">資料</th><th>可辨識的欄名（例）</th></tr>
+        <tr><td>控制措施</td><td>控制措施編號、控制編號；A.5.16／18 這類合併寫法會自動拆開</td></tr>
+        <tr><td>適用性</td><td>適用性、是否適用；值可寫適用／不適用、是／否、Y／N</td></tr>
+        <tr><td>理由</td><td>納入或排除理由、選擇理由；代碼 RA、LR、CO、BP</td></tr>
+        <tr><td>狀態</td><td>執行狀態、實施狀態；規劃中、建置中、待驗證等常見說法</td></tr>
+        <tr><td>風險</td><td>風險編號（R-001）加上描述、資產、威脅、可能性、衝擊等至少兩欄</td></tr>
+        <tr><td>準則</td><td>「風險等級／分數上限／處理原則」表，或「高風險｜R 15~25：須處理」這類文字</td></tr>
+      </table>
+    </div>
+    <div class="side"><div class="shot"><img src="img/import_report.webp" loading="lazy"></div><p class="cap">匯入報告：讀了哪些工作表、各幾筆，以及連動檢查結果。</p></div>
+  </div>
+  <div class="foot"><span>路線 B ・ 手上已有資料</span><span>13</span></div>
+</section>
+
+<!-- 11 B2 -->
+<section id="pB2" class="page B" data-n="14">
+  <div class="run"><span class="tag">路線 B</span><span>手上已有資料 ・ 2／2</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>匯入後最常見的缺口</h2>
+  <p class="lede">這些是 Excel 自己做的 SoA 最常被稽核員追問的地方，也是匯入後下一步建議最常出現的項目。</p>
+  <table>
+    <tr><th style="width:44mm">下一步建議</th><th>為什麼重要</th><th style="width:44mm">在哪裡處理</th></tr>
+    <tr><td>處理風險與 SoA 的衝突</td><td>風險用某項控制措施處理，SoA 卻寫不適用，兩份文件互相矛盾</td><td>風險評鑑 → 連動檢查</td></tr>
+    <tr><td>補填排除理由</td><td>標不適用卻沒寫理由，是最常見的缺失</td><td>附錄 A（自動篩選）</td></tr>
+    <tr><td>確認風險評鑑準則</td><td>Excel 沒有準則表時會帶入預設值，需要確認</td><td>風險評鑑 → 調整準則</td></tr>
+    <tr><td>寫可能性與衝擊定義</td><td>沒有定義，不同人評分無法一致</td><td>調整準則 → 定義表</td></tr>
+    <tr><td>取得殘餘風險核准</td><td>處理後仍屬需核准等級，要有擁有者核准紀錄（6.1.3 f）</td><td>風險詳細頁 → 處理段</td></tr>
+    <tr><td>指定負責人</td><td>每項控制措施都要有人負責（5.3）</td><td>附錄 A</td></tr>
+  </table>
+  <div class="row" style="margin-top:5mm">
+    <div class="col">
+      <h3 style="margin-top:0">還沒有 Excel？用範本開始</h3>
+      <p>「文件範本」分頁的「SoA＋REC-02」是空白活頁簿，另有虛構公司的「填寫範例」。在 Excel 填好後，用「從 Excel 匯入」檢查。</p>
+      <h3>匯入本工具匯出的 Excel</h3>
+      <p>會保留專案名稱、產業與業務特性、文件管制資訊、風險準則與定義、改善追蹤。適合把 Excel 寄給同事填寫後再匯回來。</p>
+    </div>
+    <div class="side">
+      <div class="tip"><b>公司的真實資料</b><br>匯入只在你的瀏覽器裡處理，不會上傳。但匯出的專案檔與 Excel 含有公司資訊，存放與分享時請依公司的資料分級規定。</div>
+      <div class="tip">不是有效的 Excel、或找不到「控制措施編號」「風險編號」欄位時，畫面會說明原因；略過的項目也會列在匯入報告。修正 Excel 後再匯入即可。</div>
+    </div>
+  </div>
+  <div class="foot"><span>路線 B ・ 手上已有資料</span><span>14</span></div>
+</section>
+
+<!-- 12 C1 -->
+<section id="pC1" class="page C" data-n="15">
+  <div class="run"><span class="tag">路線 C</span><span>年度維運與顧問 ・ 1／2</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>每年一次：建立新年度</h2>
+  <p class="lede">ISMS 每年要重新評估風險、更新 SoA、做內部稽核與管理審查。以去年的專案為基礎建立今年的版本，原專案保持不變。</p>
+  <div class="row">
+    <div class="side"><div class="shot"><img src="img/rollover.webp" loading="lazy"></div><p class="cap">專案管理 → 年度循環 →「建立新年度」。</p></div>
+    <div class="col">
+      <h3 style="margin-top:0">建立時會自動處理</h3>
+      <ul style="padding-left:4.5mm;margin:0 0 2mm">
+        <li>保留適用性、理由、實施方式、負責人與風險內容</li>
+        <li>「已驗證」改回「已實施」，提醒重新收集今年的證據</li>
+        <li>風險保留去年分數並標示「待重新評估」；擁有者核准要重新取得</li>
+        <li>未結案的改善事項帶入新年度，已結案的留在去年紀錄</li>
+        <li>文件版次加一（1.0 → 2.0）、日期清空、狀態改回草案</li>
+        <li>保存去年的快照，修改紀錄從新年度開始</li>
+        <li>去年的專案封存為唯讀，保留當年度的完整狀態；需要修正時可在專案管理解除封存</li>
+      </ul>
+      <h3>建立後的工作</h3>
+      <ol class="steps">
+        <li><b>總覽的下一步建議</b>通常是「重新評估 N 項風險」與「核准 SoA」。</li>
+        <li><b>逐一確認風險</b>依今年情況調整分數，或按「已重新評估」。今年發生過的事件要反映在可能性；有新業務或新系統就補上風險，再重新「確認風險識別完成」。</li>
+        <li><b>重新收集證據</b>確認後把控制措施改回「已驗證」。</li>
+      </ol>
+      <div class="tip"><b>新增的要求別漏掉</b><br>條款 4.1 要判斷氣候變遷是否為相關議題（Amd 1:2024），每年更新組織全景分析時一併檢視。</div>
+    </div>
+  </div>
+  <div class="foot"><span>路線 C ・ 年度維運與顧問</span><span>15</span></div>
+</section>
+
+<!-- 13 C2 -->
+<section id="pC2" class="page C" data-n="16">
+  <div class="run"><span class="tag">路線 C</span><span>年度維運與顧問 ・ 2／2</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>與去年比較，準備管理審查</h2>
+  <div class="row">
+    <div class="col">
+      <div class="shot"><img src="img/compare.webp" loading="lazy" style="height:118mm;object-fit:cover;object-position:top"></div>
+      <p class="cap">年度比較：摘要、前次改善事項、適用性與狀態變化、風險變更、處理計畫追蹤。</p>
+    </div>
+    <div class="side" style="flex-basis:66mm">
+      <ol class="steps">
+        <li><b>專案管理 →「與去年比較」</b>比較基準可選建立新年度時保存的快照，或任何一個專案（例如去年用 Excel 匯入的）。</li>
+        <li><b>匯出比較 Excel</b>附在管理審查會議紀錄。</li>
+      </ol>
+      <table>
+        <tr><th>管理審查輸入（9.3.2）</th><th>比較 Excel</th></tr>
+        <tr><td>a) 前次決議處理情形</td><td>前次改善事項</td></tr>
+        <tr><td>d) 資安績效</td><td>摘要、實施狀態變化</td></tr>
+        <tr><td>f) 風險評鑑與處理計畫狀態</td><td>風險變更、處理計畫追蹤</td></tr>
+        <tr><td>b、c、e、g 其他輸入</td><td>需另行準備</td></tr>
+      </table>
+    </div>
+  </div>
+  <h3>多專案與顧問使用</h3>
+  <div class="row">
+    <div class="col">
+      <ul style="padding-left:4.5mm;margin:0">
+        <li><b>一家公司或一次驗證一個專案</b>，用左側選單底部的「目前專案」切換；名稱可含年份，建立新年度時會自動加一。</li>
+        <li><b>專案檔交接</b>：匯出 JSON 給同事，對方匯入後可繼續；Excel 給不使用工具的人填寫後再匯回。</li>
+        <li><b>案例搜尋當查詢工具</b>：主管或同事問「員工帶筆電回家要注意什麼」，輸入日常說法就能找到條款與應留紀錄。</li>
+        <li><b>自訂案例</b>：把公司特有的系統或流程存成情境範本，搜尋與新增風險時都能挑選。按「匯出案例庫」存成檔案，到其他專案按「匯入案例庫」即可重複使用，標題相同的會略過。</li>
+      </ul>
+    </div>
+    <div class="side tip"><b>備份習慣</b><br>資料存在瀏覽器裡。每次重要修改後匯出專案檔；「專案管理」的備份狀態會顯示上次匯出時間與之後的修改筆數。</div>
+  </div>
+  <div class="foot"><span>路線 C ・ 年度維運與顧問</span><span>16</span></div>
+</section>
+
+<!-- 14 附錄 -->
+<!-- 17 文件 -->
+<section id="pD1" class="page G" data-n="17">
+  <div class="run"><span class="tag">附錄</span><span>文件範本的三種用法</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>文件範本：下載、自動帶入與 AI 提示詞</h2>
+  <p class="lede">32 份範本都可以直接下載空白版；想省掉逐份改公司名稱、或請 AI 先寫草稿，按文件上的「產生文件」。全部在瀏覽器裡完成，工具不會把資料送出。</p>
+  <div class="shot"><img src="img/docs_ways.webp" loading="lazy"></div>
+  <div class="row" style="margin-top:4mm">
+    <div class="col">
+      <ol class="steps">
+        <li><b>按文件上的「產生文件」</b>下方卡片或上方「條款 4–10 要求保存的文件化資訊」表格中的文件都可以。沒有開啟專案也能用。</li>
+        <li><b>確認輸入欄位</b>組織名稱、驗證範圍、產業；有專案時自動帶入，這裡的修改只用在這份文件。「補充說明」可寫目前做法、系統或規定。右上角可一鍵重置。</li>
+        <li><b>下載填好的檔案</b>【公司名稱】換成組織名稱（換好的地方取消黃色標示），文末附上「本專案的相關資料」：控制措施的狀態、負責人、實施方式與證據位置，以及相關風險。Excel 範本則在工作表標題與列印頁首加上組織名稱。下載前可預覽。</li>
+        <li><b>或複製 AI 提示詞</b>提示詞整理了組織背景、目前做法與相關風險，貼到你自己使用的 AI 服務，請它直接產生 Word 或 Excel 檔。可勾選去識別化：公司名稱改成「本公司」、負責人只留單位。</li>
+      </ol>
+      <div class="tip warn"><b>帶入與 AI 都只是起點</b><br>日期、職稱、期限等【】仍需組織決定；AI 草稿要依實際做法修改，經權責主管核准後才能發行。貼到外部 AI 服務前，先確認公司規定。</div>
+    </div>
+    <div class="side" style="flex-basis:64mm"><div class="shot"><img src="img/docgen_word.webp" loading="lazy"></div><p class="cap">產生文件：上方是輸入欄位，下方預覽會帶入的內容。</p></div>
+  </div>
+  <div class="row" style="margin-top:3mm">
+    <div class="col"><div class="shot"><img src="img/docgen_ai.webp" loading="lazy" style="max-height:58mm;width:100%;object-fit:cover;object-position:top"></div><p class="cap">AI 提示詞：可去識別化後複製。控制措施詳細頁的「實施方式」下方也有，用來撰寫實施方式與證據清單。</p></div>
+    <div class="col"><div class="shot"><img src="img/docs_kit.webp" loading="lazy" style="max-height:58mm;width:100%;object-fit:cover;object-position:top"></div><p class="cap">「下載全部」：空白範本包，或填入組織名稱後把 Word 與 Excel 範本一次帶入打包。</p></div>
+  </div>
+  <div class="foot"><span>附錄</span><span>17</span></div>
+</section>
+
+<section id="p18" class="page G" data-n="18">
+  <div class="run"><span class="tag">附錄</span><span>快速對照與檢查清單</span><span class="sp">ISMS 條款對照台 使用指南</span></div>
+  <h2>想做什麼，去哪裡</h2>
+  <table>
+    <tr><th>我想…</th><th style="width:62mm">去哪裡</th></tr>
+    <tr><td>知道現在該做什麼</td><td>總覽 → 下一步建議</td></tr>
+    <tr><td>查某個工作情境對應哪些條款</td><td>案例搜尋，輸入日常說法</td></tr>
+    <tr><td>新增或評估風險</td><td>風險評鑑 → 新增風險</td></tr>
+    <tr><td>修改風險準則或可能性、衝擊定義</td><td>風險評鑑 → 調整準則</td></tr>
+    <tr><td>判定控制措施適用性、填理由與證據</td><td>附錄 A 確認</td></tr>
+    <tr><td>登錄稽核發現、管理審查決議</td><td>改善追蹤 → 新增改善事項</td></tr>
+    <tr><td>下載政策、程序、表單範本</td><td>文件範本</td></tr>
+    <tr><td>把公司名稱填進範本、請 AI 寫草稿</td><td>文件範本 → 產生文件</td></tr>
+    <tr><td>匯出送審用的 SoA</td><td>附錄 A 確認或專案管理 → 匯出稽核用 SoA</td></tr>
+    <tr><td>匯出風險評鑑表等完整資料</td><td>專案管理 → 匯出工作底稿</td></tr>
+    <tr><td>換電腦繼續用、交接給同事</td><td>專案管理 → 匯出專案檔（JSON）／匯入專案檔</td></tr>
+    <tr><td>開始新的年度、與去年比較</td><td>專案管理 → 年度循環</td></tr>
+  </table>
+  <h3>驗證稽核前檢查清單 <span class="pg" style="font-family:sans-serif;font-weight:400">要簽名留存的話，用稽核準備的「列印送審確認單」，可判斷的項目會自動帶入結果</span></h3>
+  <ul class="check">
+    <li>驗證範圍寫成一句完整的話</li>
+    <li>條款 4.1 已判斷氣候變遷是否相關，並留紀錄</li>
+    <li>風險準則與各級定義已經管理階層核准</li>
+    <li>每個風險都有擁有者、分數與處理方式</li>
+    <li>需核准的殘餘風險都有擁有者核准</li>
+    <li>風險選定的控制措施在 SoA 都是適用</li>
+    <li>不適用的控制措施都有排除理由</li>
+    <li>適用的控制措施都有負責人與證據位置</li>
+    <li>SoA 文件管制狀態為「已核准」</li>
+    <li>條款 4–10 要求的文件化資訊都已建立</li>
+    <li>已完成內部稽核與管理審查</li>
+    <li>不符合事項都已原因分析並確認有效</li>
+    <li>已匯出最新的專案檔、稽核用 SoA 與工作底稿備份</li>
+    <li>總覽導入進度 8／8，下一步建議已清空</li>
+  </ul>
+  <h3>常見問題</h3>
+  <table>
+    <tr><td style="width:56mm"><b>工具判定「完成」就代表會通過稽核嗎？</b></td><td>不會。導入進度只是依資料判斷的提示；是否符合標準由稽核員依證據判斷。</td></tr>
+    <tr><td><b>處理狀態選了「已完成」，檢查欄還是「待確認」？</b></td><td>兩者不同：檢查欄是連動檢查。滑鼠移上去看原因，常見是殘餘風險還需要擁有者核准。</td></tr>
+    <tr><td><b>清除瀏覽資料後專案不見了？</b></td><td>資料只存在瀏覽器。請用之前匯出的專案檔（JSON）在「專案管理」匯入。</td></tr>
+    <tr><td><b>範例裡的修改會保存嗎？</b></td><td>不會。想保留請按「以此範例建立我的專案」。</td></tr>
+    <tr><td><b>怎麼確認看到的是最新版？</b></td><td>按 Ctrl+F5 重新整理，看頁尾的版本號；點版本號可查看更新紀錄。</td></tr>
+  </table>
+  <p class="cap" style="margin-top:4mm">條款名稱與說明為工具自行撰寫的摘要，不含 ISO/IEC 27001 標準原文；正式內容請參照取得授權的標準文件。範例中的公司、人員與系統皆為虛構。ISO 與 ISO/IEC 27001 為國際標準化組織（ISO）及國際電工委員會（IEC）之標準名稱，本工具與 ISO、IEC 及任何驗證機構無關，使用本工具不代表取得驗證。本指南與文件範本以 CC BY 4.0 授權，轉載請標示出處。</p>
+  <div class="foot"><span>附錄</span><span>18</span></div>
+</section>
+
+</main>
+<script>
+(()=>{
+  const pages=[...document.querySelectorAll(".page")],links=[...document.querySelectorAll(".gnav-l a")],sel=document.getElementById("gSel");
+  const W=pages[0].offsetWidth;
+  const fit=()=>{const m=document.querySelector(".gmain"),cs=getComputedStyle(m),w=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    document.documentElement.style.setProperty("--z",Math.min(1.25,w/W).toFixed(3))};
+  fit();addEventListener("resize",fit);
+  let cur=0;
+  const mark=i=>{cur=i;links.forEach((a,j)=>a.classList.toggle("cur",j===i));sel.selectedIndex=i;
+    const a=links[i];if(a){const l=a.parentNode;if(a.offsetTop<l.scrollTop||a.offsetTop>l.scrollTop+l.clientHeight-40)l.scrollTop=a.offsetTop-l.clientHeight/3}};
+  const io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(v)mark(pages.indexOf(v.target))},{threshold:[.25,.5,.75]});
+  pages.forEach(p=>io.observe(p));
+  const go=i=>{i=Math.max(0,Math.min(pages.length-1,i));pages[i].scrollIntoView();history.replaceState(null,"","#"+pages[i].id);mark(i)};
+  sel.addEventListener("change",()=>go(sel.selectedIndex));
+  addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(cur+1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}});
+  const h=location.hash.slice(1);
+  const el=h&&document.getElementById(h);if(!el&&/^p?\d+$/.test(h))go(+h.replace("p","")-1);else if(el){const i=pages.indexOf(el.closest(".page"));if(i>=0)requestAnimationFrame(()=>go(i))}
+})();
+</script>
+</body>
+</html>
