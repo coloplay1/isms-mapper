@@ -479,34 +479,72 @@ function sampleStats(p){
 }
 /* 使用指南的網址帶上目前版本號，更新 PDF 後瀏覽器不會沿用舊的快取 */
 const GUIDE_URL="docs/user-guide.pdf"+((((document.querySelector('script[src*="js/app.js"]')||{}).src||"").match(/\?v=[\w.]+/)||[""])[0]);
-let homePick=null;   // 首頁三選一目前的選項（null＝依有無專案決定）
+let homePick=null;   // 首頁的建立專案表單是否展開（"create"＝展開）
+/* 首頁：一眼看完三種開始方式與 9 個產業的範例公司，不用先切分頁 */
+const IND_ICON={
+  general:'<path d="M4 21V5l8-2v18"/><path d="M12 21h8V9l-8-2"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/>',
+  ecom:'<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
+  saas:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z"/>',
+  finance:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>',
+  health:'<path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z"/>',
+  mfg:'<path d="M3 20.5V11l5 3v-3l5 3V5h4v15.5z"/><path d="M17 9h3.5v11.5H17"/>',
+  gov:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  edu:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
+  lab:'<path d="M9 3h6M10 3v6l-5 9.2A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-2.8L14 9V3"/><path d="M7.4 15h9.2"/>'
+};
+const HOME_ICON={
+  create:'<path d="M12 5v14M5 12h14"/>',
+  import:'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v5h14v-5"/>',
+  docs:'<path d="M4 7h6l2 2h8v10H4z"/>'
+};
+const hsvg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
 function renderHome(){
   const mine=Object.values(S.projects).sort((a,b)=>b.updated-a.updated);
   const nDocs=DOCS.filter(d=>d.status!=="planned").length;
-  const start=(id,icon,t,d,extra="")=>`<div class="start" ${id?`id="${id}"`:""}><span class="sicon" aria-hidden="true">${icon}</span><div><h3>${t}</h3><p>${d}</p>${extra}</div></div>`;
-  // 首頁三選一：先看範例／建立專案／匯入既有資料；沒有專案時預設看範例
-  const pick=homePick||(mine.length?"create":"look");
-  const PICKS=[["look","▶","先看範例公司怎麼做","選產業，看虛構公司從導入初期到驗證前的樣子"],["create","＋","開始導入我們公司","建立專案，照「下一步建議」逐步完成"],["import","⇪","我已經有 SoA 或風險表","匯入 Excel 或專案檔，自動檢查缺漏"]];
-  $("#view-home").innerHTML=`<div class="home2">
-    ${mine.length?`<section><div class="secthead"><h3>我的專案</h3><span class="note">${mine.length} 個，依最近修改排序</span></div>${projRows(mine,"home")}</section>`:""}
-    <section class="intro">
+  const nSamples=SAMPLE_DEFS.length;
+  const pick=homePick==="create"?"create":null;
+  const previewing=isSample(S.activeId)?SAMPLE_DEFS.find(d=>d.id===S.activeId):null;
+  const stageRow=d=>{const st=sampleStats(SAMPLES[d.id]),on=d.id===S.activeId;
+    return `<li class="${on?"on":""}"><div class="ir1"><span class="istage">${esc(d.stage)}</span><b>${esc(d.name)}</b>
+      <span class="iacts">${on?`<button class="btn primary" data-home-open="${d.id}">繼續預覽</button><button class="btn" data-end-preview>結束</button>`:`<button class="btn" data-home-open="${d.id}" aria-label="預覽 ${esc(d.name)}（${esc(d.stage)}）">預覽</button>`}</span></div>
+      <div class="ir2">${stackBar(st.t,93)}<span class="inum"><b>${st.impl}%</b> 已實施</span></div></li>`};
+  $("#view-home").innerHTML=`<div class="home3">
+    <section class="hhead">
       <h2>${mine.length?"還想做什麼？":"你想先做什麼？"}</h2>
-      <p class="note" style="margin:0">依 ISO/IEC 27001:2022，把日常工作對應到條款、完成風險評鑑與適用性聲明（SoA）。資料只存在這個瀏覽器，不會上傳。</p>
-      <div class="pick3" role="tablist" aria-label="開始方式">${PICKS.map(([k,ic,t,d])=>`<button role="tab" id="pk-${k}" data-hpick="${k}" aria-selected="${k===pick}" aria-controls="pp-${k}" class="${k===pick?"on":""}"><span class="pi" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>
-      <div class="pickpanel">
-      <div id="pp-look" role="tabpanel" aria-labelledby="pk-look" ${pick==="look"?"":"hidden"}>
-        <p class="note" style="margin:0 0 10px">選擇產業，查看同產業的公司在三個導入階段的樣子。範例中的修改不會儲存，也可以複製成自己的專案。</p>
-        <div class="seg indseg" id="indSeg" role="tablist" aria-label="範例產業">${SAMPLE_INDS.map(i=>`<button role="tab" data-sind="${i}" aria-pressed="${i===sampleInd}" aria-selected="${i===sampleInd}">${esc(INDUSTRY_MAP[i].label)}</button>`).join("")}</div>
-        <ul class="lgmini" aria-label="進度條圖例">${SEGS.map(x=>`<li><i class="${x.k==="na"?"na":x.k==="undec"?"undec":""}" style="${x.k.startsWith("s")?`background:var(--${x.k})`:""}"></i>${x.label}</li>`).join("")}</ul>
-        <div class="samples" id="sampleCards">${samplesOf(sampleInd).map(d=>{const p=SAMPLES[d.id],st=sampleStats(p);return `<article class="scard ${d.id===S.activeId?"active":""}">
-          <span class="stage">${esc(d.stage)}</span><h4>${esc(d.name)}</h4><p>${esc(d.desc)}</p>
-          ${stackBar(st.t,93)}
-          <div class="nums"><span><b>${st.impl}%</b>已實施</span><span><b>${st.undec}</b>未決定</span><span><b>${st.evid}</b>已驗證</span></div>
-          <div class="actions" style="display:flex;gap:8px"><button class="btn ${d.id===S.activeId?"":"primary"}" data-home-open="${d.id}">${d.id===S.activeId?"繼續預覽":"預覽"}</button>${d.id===S.activeId?`<button class="btn" data-end-preview>結束預覽</button>`:""}</div>
-        </article>`}).join("")}</div>
-      </div>
-      <div id="pp-create" role="tabpanel" aria-labelledby="pk-create" ${pick==="create"?"":"hidden"}>
-      <p class="note" style="margin:0 0 12px">一個專案代表一家公司或一次稽核。建立後會進入總覽，依「下一步建議」逐步完成，修改會自動儲存。</p>
+      <p class="note">依 ISO/IEC 27001:2022，把日常工作對應到條款、完成風險評鑑與適用性聲明（SoA）。資料只存在這個瀏覽器，不會上傳。</p>
+      <ul class="hfacts" aria-label="工具內容">
+        <li><b>${ANNEX.length}</b> 項附錄 A 控制措施</li><li><b>${CASES.length}</b> 個情境案例</li><li><b>${nDocs}</b> 份文件範本</li><li><b>${nSamples}</b> 家範例公司</li>
+      </ul>
+    </section>
+    ${mine.length||previewing?`<section class="hcont"><div class="secthead"><h3>繼續上次的工作</h3><span class="note">${mine.length?`${mine.length} 個專案，依最近修改排序`:""}${previewing?`${mine.length?"・":""}正在預覽「${esc(previewing.name)}」`:""}</span></div>
+      ${previewing?`<div class="plist"><div class="prow active"><div class="meta"><b>範例｜${esc(previewing.stage)}：${esc(previewing.name)}</b><small>${esc(INDUSTRY_MAP[previewing.ind].label)}・修改不會儲存</small></div><div class="pacts"><button class="btn primary" data-home-open="${previewing.id}">繼續預覽</button><button class="btn" data-end-preview>結束預覽</button></div></div></div>`:""}
+      ${mine.length?projRows(mine,"home"):""}</section>`:""}
+    <section class="hstart" aria-label="開始方式">
+      <article class="hcard">
+        <span class="htile" style="--ht:var(--accent)">${hsvg(HOME_ICON.create)}</span>
+        <h3>開始導入我們公司</h3>
+        <p>建立專案後進入總覽，照「下一步建議」逐步完成範圍、風險評鑑、SoA 到稽核準備。修改會自動儲存。</p>
+        <ol class="hsteps" aria-label="導入流程"><li>建立專案</li><li>風險評鑑</li><li>附錄 A 判定</li><li>匯出 SoA</li></ol>
+        <div class="hacts"><button class="btn primary" id="pk-create" data-hpick="create" aria-expanded="${pick==="create"}" aria-controls="pp-create">建立專案</button></div>
+        <p class="hmini">還在評估？<a href="#hsTitle" id="hToSamples">先看下方的範例公司</a></p>
+      </article>
+      <article class="hcard">
+        <span class="htile" style="--ht:var(--s2)">${hsvg(HOME_ICON.import)}</span>
+        <h3>我已經有 SoA 或風險表</h3>
+        <p>匯入後建立新專案，列出欄位對應與連動檢查結果。欄名不同也能辨識，例如「是否適用」「實施狀態」。</p>
+        <div class="hacts"><button class="btn primary" id="hXlsx">從 Excel 匯入</button><button class="btn" id="hImport">匯入專案檔</button></div>
+        <p class="hmini">還沒有自己的格式？<a href="${TPL_BASE}isms-soa-risk-template.xlsx" download>空白範本</a>・<a href="${TPL_BASE}isms-soa-risk-example.xlsx" download>填寫範例</a></p>
+      </article>
+      <article class="hcard">
+        <span class="htile" style="--ht:var(--amber)">${hsvg(HOME_ICON.docs)}</span>
+        <h3>只需要文件範本</h3>
+        <p>${nDocs} 份 Word／Excel，依手冊、政策、程序、表單、紀錄五層架構，可填入公司名稱後下載。</p>
+        <div class="hacts"><button class="btn primary" data-goto="docs">瀏覽文件範本</button></div>
+        <p class="hmini">不確定怎麼用？<a href="${GUIDE_URL}" target="_blank" rel="noopener">看使用指南（PDF，18 頁）</a></p>
+      </article>
+    </section>
+    <section class="panel hcreate" id="pp-create" ${pick==="create"?"":"hidden"} aria-labelledby="hcTitle">
+      <div class="secthead"><h3 id="hcTitle">建立專案</h3><span class="note">一個專案代表一家公司或一次稽核</span><button class="btn" type="button" id="hcClose" style="margin-left:auto">收起</button></div>
       <form id="homeForm" class="cform">
         <label>專案名稱<input id="hName" required placeholder="例如：2027 年度 ISMS 驗證"></label>
         <label>組織名稱<input id="hOrg" placeholder="選填"></label>
@@ -523,47 +561,36 @@ function renderHome(){
         </fieldset>
         <div class="wide actions"><button class="btn primary">建立專案</button></div>
       </form>
-      </div>
-      <div id="pp-import" role="tabpanel" aria-labelledby="pk-import" ${pick==="import"?"":"hidden"}>
-        <p class="note" style="margin:0 0 12px">匯入後會建立新專案，並列出欄位對應與連動檢查結果。欄位名稱不同也能辨識，例如「是否適用」「選擇理由」「實施狀態」。</p>
-        <div class="sbtns"><button class="btn primary" id="hXlsx">從 Excel 匯入（SoA、風險評鑑表）</button><button class="btn" id="hImport">匯入專案檔（JSON）</button></div>
-        <p class="note" style="margin:12px 0 0">還沒有自己的格式？可下載<a href="${TPL_BASE}isms-soa-risk-template.xlsx" download>空白範本</a>或<a href="${TPL_BASE}isms-soa-risk-example.xlsx" download>填寫範例</a>，填好後再匯入。</p>
-      </div>
-      </div>
-      <p class="guidehint" style="margin:10px 0 0"><span>不確定怎麼用？<a href="${GUIDE_URL}" target="_blank" rel="noopener">看使用指南（PDF，18 頁）</a></span><span class="ghsep" aria-hidden="true">｜</span><span>只需要文件？<a href="#" data-goto="docs">下載 ${nDocs} 份文件範本</a>直接編輯</span></p>
+    </section>
+    <section class="hsamples" aria-labelledby="hsTitle">
+      <div class="secthead"><h3 id="hsTitle">先看範例公司怎麼做</h3><span class="note">${SAMPLE_INDS.length} 個產業、${nSamples} 家虛構公司，從導入初期到驗證稽核前。點「預覽」直接看，修改不會儲存，也能複製成自己的專案。</span></div>
+      <ul class="lgmini" aria-label="進度條圖例">${SEGS.map(x=>`<li><i class="${x.k==="na"?"na":x.k==="undec"?"undec":""}" style="${x.k.startsWith("s")?`background:var(--${x.k})`:""}"></i>${x.label}</li>`).join("")}</ul>
+      <div class="indgrid">${SAMPLE_INDS.map(ind=>`<article class="icard ${previewing&&previewing.ind===ind?"on":""}" data-icard="${ind}" style="--it:var(--ind-${ind})">
+        <header><span class="htile sm" style="--ht:var(--it)">${hsvg(IND_ICON[ind]||IND_ICON.general)}</span><h4>${esc(INDUSTRY_MAP[ind].label)}</h4></header>
+        <ul class="istages">${samplesOf(ind).map(stageRow).join("")}</ul></article>`).join("")}</div>
     </section>
   </div>`;
   const v=$("#view-home");
   $("#homeForm").addEventListener("submit",e=>{e.preventDefault();
     const p=newProject($("#hName").value.trim(),$("#hOrg").value.trim(),$("#hScope").value.trim(),v.querySelector('input[name="hStart"]:checked').value,$("#hInd").value,readFeatures(v,"hF"));
-    tab="overview";render();window.scrollTo(0,0);toast("已建立專案："+p.name+"，可依總覽的下一步建議開始")});
+    homePick=null;tab="overview";render();window.scrollTo(0,0);toast("已建立專案："+p.name+"，可依總覽的下一步建議開始")});
   $("#hImport").addEventListener("click",()=>$("#importFile").click());
   $("#hXlsx").addEventListener("click",()=>$("#xlsxFile").click());
-  v.querySelectorAll("[data-hpick]").forEach(b=>b.addEventListener("click",()=>{homePick=b.dataset.hpick;
-    v.querySelectorAll("[data-hpick]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
-    ["look","create","import"].forEach(k=>$("#pp-"+k).hidden=k!==homePick);
-    if(homePick==="create")$("#hName").focus({preventScroll:true})}));
+  const showCreate=on=>{homePick=on?"create":null;$("#pp-create").hidden=!on;$("#pk-create").setAttribute("aria-expanded",on);
+    if(on){$("#pp-create").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("#hName").focus({preventScroll:true})}};
+  $("#pk-create").addEventListener("click",()=>showCreate(true));
+  $("#hcClose").addEventListener("click",()=>{showCreate(false);$("#pk-create").focus()});
+  $("#hToSamples").addEventListener("click",e=>{e.preventDefault();$("#hsTitle").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
   wireIndustry(v,"hInd","hF","hCount");
   v.querySelectorAll("[data-home-open]").forEach(b=>b.addEventListener("click",()=>openProject(b.dataset.homeOpen)));
   v.querySelectorAll("[data-end-preview]").forEach(b=>b.addEventListener("click",endPreview));
-  $("#indSeg").addEventListener("click",e=>{const b=e.target.closest("[data-sind]");if(!b)return;setSampleInd(b.dataset.sind)});
-  // 建立表單選了產業時，範例也切到同一個產業
-  $("#hInd").addEventListener("change",e=>{if(SAMPLE_COMPANIES[e.target.value]){setSampleInd(e.target.value,true)}});
+  // 建立表單選了產業時，標出同產業的範例公司
+  $("#hInd").addEventListener("change",e=>setSampleInd(e.target.value));
 }
-function setSampleInd(ind,quiet){
+function setSampleInd(ind){
+  document.querySelectorAll("#view-home [data-icard]").forEach(c=>c.classList.toggle("hl",c.dataset.icard===ind));
   if(!SAMPLE_COMPANIES[ind]||ind===sampleInd)return;
-  sampleInd=ind;
-  const keep={name:$("#hName").value,org:$("#hOrg").value,scope:$("#hScope").value,ind:$("#hInd").value,f:readFeatures($("#view-home"),"hF"),
-    start:($("#view-home").querySelector('input[name="hStart"]:checked')||{}).value,open:$(".fopt")&&$(".fopt").open,y:window.scrollY};
-  renderHome();renderProjSel();
-  // 保留使用者已經填寫的建立表單內容
-  $("#hName").value=keep.name;$("#hOrg").value=keep.org;$("#hScope").value=keep.scope;$("#hInd").value=keep.ind;
-  $("#view-home").querySelectorAll('input[name="hF"]').forEach(x=>x.checked=keep.f.includes(x.value));
-  const r=$("#view-home").querySelector(`input[name="hStart"][value="${keep.start}"]`);if(r)r.checked=true;
-  if(keep.open)$(".fopt").open=true;
-  const cb=$("#view-home").querySelector('input[name="hF"]');if(cb)cb.dispatchEvent(new Event("change"));   // 只更新「會標示幾項」的計數
-  window.scrollTo(0,keep.y);
-  if(quiet)toast("下方範例已切換為「"+INDUSTRY_MAP[ind].label+"」");
+  sampleInd=ind;renderProjSel();
 }
 function counts(){
   const vs=ANNEX.map(c=>ctl(c.code));
@@ -1310,7 +1337,7 @@ function exportComparison(){
     .then(blob=>saveFile(`年度比較_${safeName(p.name)}_${new Date().toISOString().slice(0,10)}.xlsx`,blob,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
     .catch(err=>{console.error(err);toast("Excel 產生失敗："+(err&&err.message||err))});
 }
-function goNew(){homePick="create";tab="home";render();const n=$("#hName");if(n){n.focus({preventScroll:true});$("#pk-create").scrollIntoView({block:"start"})}}
+function goNew(){homePick="create";tab="home";render();const n=$("#hName");if(n){n.focus({preventScroll:true});$("#pp-create").scrollIntoView({block:"start"})}}
 function resetBuilt(){["annex"].forEach(v=>delete $("#view-"+v).dataset.built)}
 $("#xlsxFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)importExcelFile(f)});
 /* 核准要填的欄位：狀態不是「已核准」時，標出還沒填的核准人、核准日期與狀態 */
