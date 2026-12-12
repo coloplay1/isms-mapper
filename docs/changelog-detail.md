@@ -3,6 +3,22 @@
 每個修正版的完整說明。精簡版請見 [CHANGELOG.md](../CHANGELOG.md)。
 
 
+## 1.44.1（2026-12-12）
+
+### 修正
+- `js/docfill.js` 的 `fillDocXml` 與 `countPlaceholder` 新增 `scanDocRuns`、`countDocXml`：將同一段落內相鄰的 `<w:r>`／`<w:t>` 串接比對，即使 Word 編輯時將【公司名稱】拆成多個 `<w:r>`（含拼字檢查標記）仍可正確替換、計數並移除整段螢光，且不跨越段落、表格或換行邊界
+- 從本機檔案（`file://`）開啟時，「產生文件」抽屜原本會停在「【公司名稱】計算中…」，改為直接提示瀏覽器無法自動讀取本機範本，建議改用網頁版或本機 HTTP 伺服器，或先下載空白範本（AI 提示詞不受影響）；「下載全部」抽屜同步加上相同提示
+
+### 開發
+- 將 `js/app.js`（原 2,621 行）依功能拆分為 `js/views/`（`samples.js`、`audit.js`、`projects.js`、`risks.js`、`improve.js`、`docs.js`）與精簡後的 `js/app.js`（約 1,300 行），維持一般 `<script>` 載入與原有互動行為
+
+### 文件
+- 修正 `README.md` 安全設計表格中 CSP 的 `connect-src` 說明，與 `index.html` 的 `connect-src 'self'`（僅允許讀取本站 `templates/` 範本檔、不對外連線）保持一致
+- 補齊 `README.md` 檔案結構的 `js/views/` 說明、本機開啟的範本自動帶入限制，並將已實作的「風險處理計畫的到期提醒與追蹤」改為已完成
+
+### 測試
+- `tests/docfill.test.js` 新增跨 `<w:r>` 替換、計數、螢光移除與跨段落隔離測試（單元測試共 182 項）
+
 ## 1.44.0（2026-11-06）
 
 ### 新增

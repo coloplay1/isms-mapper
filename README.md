@@ -82,7 +82,7 @@
 
 - **我負責**：需求定義（從導入 ISMS 時遇到的實際問題出發）、ISMS 內容與條款對應、功能設計與取捨（例如建議只標示不自動判定、風險與 SoA 連動規則）、實際操作測試並提出修正
 - **AI 負責**：撰寫程式碼、單元測試與文件範本初稿
-- **驗證方式**：181 項單元測試與畫面冒煙測試，由 GitHub Actions 自動執行
+- **驗證方式**：182 項單元測試與畫面冒煙測試，由 GitHub Actions 自動執行
 
 ## 檔案結構
 
@@ -98,7 +98,8 @@ js/workbook.js        純邏輯：Excel 匯出內容、文件管制表頭、Exce
 js/cycle.js           純邏輯：建立新年度、年度比較與比較 Excel、改善事項（矯正措施）
 js/guide.js           純邏輯：下一步建議、導入進度（8 個步驟）、稽核準備度、追蹤鏈
 js/docfill.js         Word 範本填入本專案資料、AI 提示詞（瀏覽器端 ZIP 讀寫）
-js/app.js             畫面、事件、儲存與匯出
+js/views/             分頁與功能畫面模組（samples、audit、projects、risks、improve、docs）
+js/app.js             主畫面框架、共用元件、事件、儲存與匯出
 vendor/               第三方元件（write-excel-file、read-excel-file）
 docs/                 使用指南 PDF、README 截圖、橫幅與分享預覽圖、標誌（docs/brand）
 templates/            Excel 範本（空白版、填寫範例、權限表單）
@@ -157,7 +158,7 @@ npm run test:ui
 
 ## 本機使用與部署
 
-**本機使用：** 下載整個資料夾（需包含 `css/`、`js/`、`vendor/`），用瀏覽器開啟 `index.html` 即可。
+**本機使用：** 下載整個資料夾（需包含 `css/`、`js/`、`vendor/`），用瀏覽器開啟 `index.html` 即可。若需使用「產生文件」自動帶入 Word／Excel 範本，因瀏覽器限制 `file://` 讀取本機檔案，請改用線上版或以本機 HTTP 伺服器開啟（下載空白範本與 AI 提示詞不受影響）。
 
 **部署到 GitHub Pages：**
 1. 將本 repository 推上 GitHub
@@ -173,7 +174,7 @@ npm run test:ui
 | 項目 | 做法 |
 |---|---|
 | 不依賴外部網站 | 所有程式與元件都放在本 repository，不從 CDN 或字型服務載入任何東西，開啟頁面不會對第三方發出請求 |
-| 內容安全政策（CSP） | `default-src 'none'`、`connect-src 'none'`：頁面無法對外連線，即使資料被注入惡意內容也送不出去。只允許執行本站的 `.js` 檔，內嵌程式與 `onclick=` 等事件屬性一律封鎖 |
+| 內容安全政策（CSP） | `default-src 'none'`、`connect-src 'self'`：禁止對任何外部網站連線，僅允許同源讀取本站 `templates/` 內的範本檔，即使資料被注入惡意內容也無法外傳。只允許執行本站的 `.js` 檔，內嵌程式與 `onclick=` 等事件屬性一律封鎖 |
 | 元件來源驗證 | `vendor/` 內的元件從 npm 官方套件取出，雜湊值記錄在 `vendor/SHA384SUMS`，更新元件時可比對。元件與頁面同源託管，因此不需要 SRI；若改從 CDN 載入，必須加上 `integrity` |
 | 元件選擇 | 原本使用的 SheetJS 0.18.5（npm 上的最後版本）有原型污染與 ReDoS 弱點（CVE-2023-30533、CVE-2024-22363），改用 write-excel-file 寫出、read-excel-file 讀取 Excel，兩者 `npm audit` 皆無弱點，且在 CSP 下不需放寬任何限制 |
 | 匯入檢查 | 匯入的專案檔限制 5 MB，只保留已知欄位、未知的控制措施編號與欄位一律捨棄，文字欄位限制長度；畫面輸出一律經過跳脫處理。Excel 匯入只讀取已知欄位，未知編號列為注意事項，結果同樣經過上述檢查 |
@@ -234,7 +235,7 @@ npm run test:ui
 - [x] ISMS 文件範本（五層架構，32 份）
 - [x] 建立新年度與年度比較（管理審查輸入）
 - [x] 改善追蹤（不符合、矯正措施、管理審查決議）
-- [ ] 風險處理計畫的到期提醒與追蹤
+- [x] 風險處理計畫的到期提醒與追蹤
 - [ ] 修改紀錄加入操作人，支援多人協作
 - [ ] 擴充案例庫與產業規則
 - [x] 單元測試（搜尋、產業規則、匯入檢查、備份提醒）

@@ -51,22 +51,107 @@ const xmlEsc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace
 const xmlUnesc=s=>String(s).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
 /* 依專案資料能確定的【】：目前只有公司名稱；其他（日期、職稱、時限）由組織決定，保留黃色標示 */
 function docFillMap(p){const m={};const org=String((p&&p.org)||"").trim();if(org)m["【公司名稱】"]=org;return m}
-/* 在 Word XML 中替換【】；整段文字被替換掉的，順便拿掉黃色螢光，表示已經填好 */
+/* 把同一段落內相鄰的 <w:r>/<w:t> 組成連續文字區段（遇段落、表格、換行、Tab 則分段），
+   避免 Word 編輯後把【公司名稱】拆成多個 <w:r> 導致替換或計數漏掉 */
+const FLOW_BREAK=/<\/?(?:w:p|w:tc|w:tr|w:txbxContent)(?:[\s>\/])|<w:(?:br|cr|tab|drawing|pict|object)(?:[\s>\/])/;
+function scanDocRuns(xml){
+  const runs=[],tokens=[];
+  const rRe=/<w:r(?:\s[^>]*)?>([\s\S]*?)<\/w:r>/g,tRe=/(<w:t(?:\s[^>]*)?>)([\s\S]*?)(<\/w:t>)/g;
+  let rm;
+  while((rm=rRe.exec(xml))){
+    const rIdx=runs.length,rStart=rm.index,rEnd=rm.index+rm[0].length,openLen=rm[0].indexOf(">")+1;
+    runs.push({start:rStart,end:rEnd,open:rm[0].slice(0,openLen),inner:rm[1],tokens:[]});
+    tRe.lastIndex=0;let tm;
+    while((tm=tRe.exec(rm[1]))){
+      const tok={runIdx:rIdx,absStart:rStart+openLen+tm.index,absEnd:rStart+openLen+tm.index+tm[0].length,
+        relStart:tm.index,relEnd:tm.index+tm[0].length,open:tm[1],close:tm[3],raw:xmlUnesc(tm[2])};
+      runs[rIdx].tokens.push(tok);tokens.push(tok);
+    }
+  }
+  const flows=[];
+  for(const tok of tokens){
+    const cur=flows[flows.length-1],prev=cur&&cur[cur.length-1];
+    if(prev&&!FLOW_BREAK.test(xml.slice(prev.absEnd,tok.absStart)))cur.push(tok);
+    else flows.push([tok]);
+  }
+  return {runs,flows};
+}
+/* 在 Word XML 中替換【】（含跨 <w:r> 拆分的佔位符）；整段文字被替換掉的，順便拿掉黃色螢光，表示已經填好 */
 function fillDocXml(xml,map){
-  const keys=Object.keys(map||{});if(!keys.length)return {xml,count:0};
+  const keys=Object.keys(map||{}).filter(Boolean).sort((a,b)=>b.length-a.length);
+  if(!keys.length)return {xml,count:0};
+  const {runs,flows}=scanDocRuns(xml);
+  const runChanged=new Set(),runWhole=new Set();
+  const tokText=new Map();
   let count=0;
-  const out=xml.replace(/<w:r>([\s\S]*?)<\/w:r>|<w:r ([^>]*)>([\s\S]*?)<\/w:r>/g,(run,a,attr,b)=>{
-    const inner=a!==undefined?a:b;
-    let whole=false,changed=false;
-    const body=inner.replace(/(<w:t(?:\s[^>]*)?>)([\s\S]*?)(<\/w:t>)/g,(m,o,t,c)=>{
-      const raw=xmlUnesc(t);let s=raw;
-      for(const k of keys){if(s.includes(k)){s=s.split(k).join(map[k]);count++;changed=true;if(raw.trim()===k)whole=true}}
-      return changed?o.replace(/<w:t(?=[\s>])/,'<w:t xml:space="preserve"').replace(/xml:space="preserve"\s+xml:space="preserve"/,'xml:space="preserve"')+xmlEsc(s)+c:m});
-    if(!changed)return run;
-    const fixed=whole?body.replace(/<w:highlight [^>]*\/>/g,""):body;
-    return a!==undefined?`<w:r>${fixed}</w:r>`:`<w:r ${attr}>${fixed}</w:r>`;
-  });
-  return {xml:out,count};
+  for(const flow of flows){
+    let full="",pos=0;
+    const spans=flow.map(tok=>{const s=pos;pos+=tok.raw.length;full+=tok.raw;return {tok,start:s,end:pos}});
+    if(!keys.some(k=>full.includes(k)))continue;
+    const matches=[];
+    for(let i=0;i<full.length;){
+      let hit=null;
+      for(const k of keys){if(full.startsWith(k,i)){hit=k;break}}
+      if(hit){matches.push({start:i,end:i+hit.length,key:hit,val:map[hit]});i+=hit.length}else i++;
+    }
+    if(!matches.length)continue;
+    count+=matches.length;
+    const covered=spans.map(sp=>new Uint8Array(sp.tok.raw.length));
+    const texts=spans.map(sp=>sp.tok.raw);
+    for(let m=matches.length-1;m>=0;m--){
+      const {start,end,val}=matches[m];
+      let first=-1,last=-1;
+      for(let s=0;s<spans.length;s++){
+        if(spans[s].end>start&&spans[s].start<end){if(first<0)first=s;last=s}
+      }
+      if(first<0)continue;
+      for(let s=first;s<=last;s++){
+        const ls=Math.max(0,start-spans[s].start),le=Math.min(spans[s].tok.raw.length,end-spans[s].start);
+        for(let c=ls;c<le;c++)covered[s][c]=1;
+      }
+      const fLs=start-spans[first].start,lLe=end-spans[last].start;
+      if(first===last){
+        texts[first]=texts[first].slice(0,fLs)+val+texts[first].slice(lLe);
+      }else{
+        texts[first]=texts[first].slice(0,fLs)+val;
+        for(let s=first+1;s<last;s++)texts[s]="";
+        texts[last]=texts[last].slice(lLe);
+      }
+    }
+    const runCov=new Map();
+    for(let s=0;s<spans.length;s++){
+      if(texts[s]===spans[s].tok.raw)continue;
+      const tok=spans[s].tok;
+      tokText.set(tok,texts[s]);
+      runChanged.add(tok.runIdx);
+      let allTrimCovered=true;
+      for(let c=0;c<tok.raw.length;c++){if(!covered[s][c]&&!/\s/.test(tok.raw[c])){allTrimCovered=false;break}}
+      const prev=runCov.has(tok.runIdx)?runCov.get(tok.runIdx):true;
+      runCov.set(tok.runIdx,prev&&allTrimCovered);
+    }
+    for(const [rIdx,ok] of runCov){if(ok&&runs[rIdx].tokens.every(t=>tokText.has(t)||!t.raw.trim()))runWhole.add(rIdx)}
+  }
+  if(!runChanged.size)return {xml,count:0};
+  const parts=[];let cursor=0;
+  for(let rIdx=0;rIdx<runs.length;rIdx++){
+    if(!runChanged.has(rIdx))continue;
+    const r=runs[rIdx];
+    parts.push(xml.slice(cursor,r.start));
+    let inner="",ic=0;
+    for(const tok of r.tokens){
+      if(!tokText.has(tok))continue;
+      inner+=r.inner.slice(ic,tok.relStart);
+      const open=tok.open.replace(/<w:t(?=[\s>])/,'<w:t xml:space="preserve"').replace(/xml:space="preserve"\s+xml:space="preserve"/,'xml:space="preserve"');
+      inner+=open+xmlEsc(tokText.get(tok))+tok.close;
+      ic=tok.relEnd;
+    }
+    inner+=r.inner.slice(ic);
+    if(runWhole.has(rIdx))inner=inner.replace(/<w:highlight\b[^>]*\/>|<w:highlight\b[^>]*><\/w:highlight>/g,"");
+    parts.push(r.open+inner+"</w:r>");
+    cursor=r.end;
+  }
+  parts.push(xml.slice(cursor));
+  return {xml:parts.join(""),count};
 }
 const STATUS_TXT=["未開始","部分實施","已實施","已驗證"];
 const TREAT_TXT={mitigate:"降低",accept:"接受",transfer:"移轉",avoid:"避免"};
@@ -198,12 +283,21 @@ async function fillKit(buf,p,now){
   }
   return {bytes:zipEntries(entries),filled,replaced};
 }
-/* 預覽用：範本中某個【】出現幾次（內文、頁首、頁尾） */
+/* 預覽用：範本中某個【】出現幾次（內文、頁首、頁尾，支援跨 <w:r> 拆分） */
+function countDocXml(xml,key){
+  if(!key)return 0;
+  let n=0;
+  for(const flow of scanDocRuns(xml).flows){
+    const full=flow.map(t=>t.raw).join("");
+    n+=full.split(key).length-1;
+  }
+  return n;
+}
 async function countPlaceholder(buf,key){
   const dec=new TextDecoder();let n=0;
   for(const e of await unzipEntries(buf)){
     if(!/^word\/(document|header\d*|footer\d*)\.xml$/.test(e.name))continue;
-    for(const t of dec.decode(e.data).match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>/g)||[])n+=xmlUnesc(t.replace(/<[^>]+>/g,"")).split(key).length-1;
+    n+=countDocXml(dec.decode(e.data),key);
   }
   return n;
 }
