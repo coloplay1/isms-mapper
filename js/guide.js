@@ -515,3 +515,146 @@ function riskStages(p,now){
   const nx=st.find(x=>!x.side&&!x.done);if(nx)nx.next=true;
   return st;
 }
+
+/* ================= 負責人催件與填報（純邏輯） =================
+   整理單一負責人名下需要補充或確認的項目（控制措施、條款 4–10、風險、改善事項），
+   供一鍵複製催件訊息與匯出個人填報表使用。 */
+function ownerSummary(p,owner,now){
+  const who=String(owner||"").trim(),k=nz(who);
+  const empty={owner:who,controls:[],clauses:[],risks:[],actions:[],coControls:[],counts:{total:0,pending:0,ctlPending:0,clausePending:0,riskPending:0,actPending:0}};
+  if(!p||!k)return empty;
+  const eq=t=>nz(t)===k;
+  const ctl=code=>(p.controls||{})[code]||{app:"",status:0,owner:"",evidence:"",reason:"",impl:""};
+  const cls=code=>(p.clauses||{})[code]||{status:0,owner:"",evidence:""};
+  const checks=riskChecks(p);
+  const needApp=new Set(checks.filter(c=>c.kind==="needApproval").map(c=>c.rid));
+
+  const controls=[];
+  for(const c of ANNEX){
+    const v=ctl(c.code);if(v.app!=="Y"||!eq(v.owner))continue;
+    const gaps=[];
+    if(v.status===0)gaps.push("未開始");
+    else if(v.status===1)gaps.push("部分實施");
+    if(v.status>=2){
+      if(!String(v.evidence||"").trim())gaps.push("缺證據位置");
+      else if(weakEvidence(v.evidence))gaps.push("證據僅寫文件編號");
+      if(v.checked&&evidenceAge(v.checked,now)>SPOT_STALE_DAYS)gaps.push("證據超過一年未確認");
+      if(!String(v.impl||"").trim())gaps.push("缺少實施方式");
+    }
+    controls.push({code:c.code,name:c.name,status:v.status,statusLabel:STATUS[v.status].label,impl:v.impl||"",evidence:v.evidence||"",co:v.co||"",checked:v.checked||"",evExample:spotEvExample(c),gaps,pending:gaps.length>0});
+  }
+
+  const clauses=[];
+  for(const c of CLAUSES){
+    const v=cls(c.code);if(!eq(v.owner))continue;
+    const gaps=[];
+    if(v.status===0)gaps.push("未開始");
+    else if(v.status===1)gaps.push("部分實施");
+    if(v.status>=2&&!String(v.evidence||"").trim())gaps.push("缺證據位置");
+    clauses.push({code:c.code,name:c.name,status:v.status,statusLabel:STATUS[v.status].label,evidence:v.evidence||"",gaps,pending:gaps.length>0});
+  }
+
+  const risks=[];
+  for(const r of p.risks||[]){
+    if(!eq(r.owner))continue;
+    const s=inherentScore(r),rs=residualScore(r),d=planDue(r,now);
+    const gaps=[];
+    if(!s)gaps.push("尚未評分");
+    if(r.reassess)gaps.push("待重新評估");
+    if(s&&!r.treat)gaps.push("尚未決定處理方式");
+    if(d&&d.state==="late")gaps.push(`處理計畫逾期 ${-d.days} 天`);
+    else if(d&&d.state==="soon")gaps.push(`處理計畫剩 ${d.days} 天到期`);
+    else if(d&&d.state==="nodue")gaps.push("未填預計完成日");
+    if(needApp.has(r.id))gaps.push("殘餘風險待擁有者核准");
+    risks.push({id:r.id,title:r.title||"（未命名風險）",score:s,rscore:rs,treat:r.treat||"",plan:r.plan||"",due:r.due||"",status:r.status||"",accepted:!!r.accepted,gaps,pending:gaps.length>0});
+  }
+
+  const actions=[];
+  for(const a of p.actions||[]){
+    if(!eq(a.owner)||a.status===ACTION_CLOSED)continue;
+    const late=actionOverdue(a,now);
+    const gaps=[];
+    if(late)gaps.push("已逾期");
+    if(a.status==="已完成")gaps.push("待確認有效");
+    else if(!late)gaps.push(a.status||"待處理");
+    if(a.type==="nc"&&!String(a.cause||"").trim())gaps.push("缺原因分析");
+    if(a.type==="nc"&&!String(a.action||"").trim())gaps.push("缺矯正措施");
+    actions.push({id:a.id,type:a.type,typeLabel:(ACTION_TYPE_MAP[a.type]||{}).label||"",title:a.title||"（未填寫）",due:a.due||"",status:a.status||"",overdue:late,gaps,pending:true});
+  }
+
+  const coControls=[];
+  for(const c of ANNEX){
+    const v=ctl(c.code);if(v.app!=="Y"||eq(v.owner)||!coList(v).some(eq))continue;
+    coControls.push({code:c.code,name:c.name,statusLabel:STATUS[v.status].label,owner:v.owner||"未指定",evidence:v.evidence||""});
+  }
+  for(const c of CLAUSES){
+    const v=cls(c.code);if(eq(v.owner)||!coList(v).some(eq))continue;
+    coControls.push({code:c.code,name:c.name,statusLabel:STATUS[v.status].label,owner:v.owner||"未指定",evidence:v.evidence||""});
+  }
+
+  const ctlPending=controls.filter(x=>x.pending).length;
+  const clausePending=clauses.filter(x=>x.pending).length;
+  const riskPending=risks.filter(x=>x.pending).length;
+  const actPending=actions.length;
+  const total=controls.length+clauses.length+risks.length+actions.length;
+  const pending=ctlPending+clausePending+riskPending+actPending;
+  return {owner:who,controls,clauses,risks,actions,coControls,counts:{total,pending,ctlPending,clausePending,riskPending,actPending}};
+}
+
+function ownerFollowupText(p,owner,opts={}){
+  const scope=opts.scope==="all"?"all":"pending";
+  const includeCo=!!opts.includeCo;
+  const sum=ownerSummary(p,owner,opts.now);
+  const proj=(p&&(p.org||p.name))||"本專案";
+  const ctls=scope==="all"?sum.controls:sum.controls.filter(x=>x.pending);
+  const cls=scope==="all"?sum.clauses:sum.clauses.filter(x=>x.pending);
+  const rks=scope==="all"?sum.risks:sum.risks.filter(x=>x.pending);
+  const acts=sum.actions;
+  const n=ctls.length+cls.length+rks.length+acts.length;
+  const lines=[`【ISMS 資料確認與補充】${sum.owner?sum.owner+" 您好：":"您好："}`,""];
+  if(!n&&!(includeCo&&sum.coControls.length)){
+    lines.push(`目前「${proj}」中您負責的項目沒有待補充事項（共負責 ${sum.counts.total} 項）。如後續有紀錄更新再麻煩提供，謝謝！`);
+    return lines.join("\n");
+  }
+  lines.push(`為準備「${proj}」的 ISO 27001 導入／稽核資料，以下整理您負責項目中${scope==="all"?"目前需要確認的清單":"目前待補充或確認的項目"}（共 ${n} 項），再麻煩協助回覆最新進度或證據位置：`);
+  let sec=0;
+  const num=["一","二","三","四","五"];
+  const head=t=>{lines.push("",`${num[sec++]||sec}、${t}`)};
+  if(ctls.length){
+    head(`附錄 A 控制措施（${ctls.length} 項）`);
+    ctls.forEach((x,i)=>{
+      const info=[x.gaps.length?x.gaps.join("、"):x.statusLabel,x.evidence?`目前證據：${x.evidence}`:"目前未填證據位置"].join("｜");
+      lines.push(`${i+1}. ${x.code} ${x.name}（${info}）`);
+      if(x.evExample)lines.push(`   → 建議提供：${x.evExample}`);
+    });
+  }
+  if(cls.length){
+    head(`管理系統條款 4–10（${cls.length} 項）`);
+    cls.forEach((x,i)=>{
+      const info=[x.gaps.length?x.gaps.join("、"):x.statusLabel,x.evidence?`目前證據：${x.evidence}`:"目前未填證據位置"].join("｜");
+      lines.push(`${i+1}. 條款 ${x.code} ${x.name}（${info}）`);
+    });
+  }
+  if(rks.length){
+    head(`風險處理計畫（${rks.length} 項）`);
+    rks.forEach((x,i)=>{
+      const info=[x.gaps.length?x.gaps.join("、"):(x.status||"處理中"),x.due?`預計完成：${x.due}`:""].filter(Boolean).join("｜");
+      lines.push(`${i+1}. ${x.id} ${x.title}（${info}）`);
+      if(x.plan)lines.push(`   → 處理計畫：${x.plan}`);
+    });
+  }
+  if(acts.length){
+    head(`改善追蹤事項（${acts.length} 項）`);
+    acts.forEach((x,i)=>{
+      const info=[x.typeLabel,x.gaps.join("、"),x.due?`預計完成：${x.due}`:""].filter(Boolean).join("｜");
+      lines.push(`${i+1}. ${x.id} ${x.title}（${info}）`);
+    });
+  }
+  if(includeCo&&sum.coControls.length){
+    head(`協辦項目參考（${sum.coControls.length} 項）`);
+    sum.coControls.forEach((x,i)=>lines.push(`${i+1}. ${x.code} ${x.name}（主責：${x.owner}｜${x.statusLabel}）`));
+  }
+  lines.push("","若方便的話，可以直接回覆文字，或填寫附上的 Excel 個人填報表寄回，我再統一更新進系統。謝謝協助！");
+  return lines.join("\n");
+}
+

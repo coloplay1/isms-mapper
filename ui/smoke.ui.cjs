@@ -233,3 +233,31 @@ test("網頁版使用指南：目錄可跳頁、方向鍵翻頁，手機寬度�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("負責人催件、個人填報表下載與局部匯回預覽", async () => {
+  const { pg, ctx, errors } = await open({ acceptDownloads: true });
+  await pg.evaluate(() => openProject("sample:audit", "overview"));
+  const btn = pg.locator("#view-overview [data-followup]").first();
+  assert.ok(await btn.count() > 0, "總覽負責人工作量有催件按鈕");
+  await btn.click();
+  assert.equal(await pg.locator("#owText").count(), 1, "開啟負責人催件詳細頁");
+  assert.ok((await pg.inputValue("#owText")).includes("【ISMS 資料確認與補充】"));
+  const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#owXls")]);
+  assert.ok(fs.statSync(await dl.path()).size > 2000, "下載個人填報表 Excel");
+  // 局部匯回預覽、套用與復原
+  const applied = await pg.evaluate(() => {
+    const p = cur();
+    const before = p.controls["A.5.16"].evidence || "";
+    const diff = diffPartialWorkbook(p, [{ sheet: "控制措施填報", data: [["控制措施編號", "證據位置"], ["A.5.16", "2026 Q4 帳號清查表"]] }]);
+    openPartialMergeDrawer(diff, "test.xlsx");
+    return { n: diff.changes.length, before };
+  });
+  assert.equal(applied.n, 1, "偵測到 1 筆變更");
+  await pg.click("#pmApply");
+  assert.equal(await pg.evaluate(() => cur().controls["A.5.16"].evidence), "2026 Q4 帳號清查表");
+  await pg.click(".toast .uu");
+  assert.equal(await pg.evaluate(() => cur().controls["A.5.16"].evidence), applied.before, "復原回到原本的值");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+

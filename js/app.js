@@ -805,7 +805,8 @@ function reverseResHTML(p){
   const r=reverseLookup(p,rvMode,rvQ);
   const lk=x=>`<button class="tlink ${x.state||"na"}" ${x.kind==="risk"?`data-risk="${esc(x.id)}"`:x.kind==="act"?`data-act="${esc(x.id)}"`:`data-open="${esc(x.id)}"`}>${esc(x.label)}${x.note?`<span>${esc(x.note)}</span>`:""}</button>`;
   if(!rvQ.trim())return r.suggest.length?`<div class="rvsug"><span class="note">從專案資料挑一個開始：</span>${r.suggest.map(x=>`<button class="chip" data-rvq="${esc(x.q)}">${esc(x.label)}</button>`).join("")}</div>`:`<p class="note">專案裡還沒有可以查的資料。</p>`;
-  return `${r.notes.map(n=>`<p class="rvnote">${esc(n)}</p>`).join("")}
+  const fbtn=rvMode==="person"&&r.groups.length?`<div class="rvhead"><span class="note">可將「${esc(rvQ.trim())}」名下待補項目整理成催件訊息或個人填報表</span><button class="btn" data-followup="${esc(rvQ.trim())}">整理催件與填報表</button></div>`:"";
+  return `${fbtn}${r.notes.map(n=>`<p class="rvnote">${esc(n)}</p>`).join("")}
     ${r.groups.map(g=>`<div class="rvgrp"><h4>${esc(g.title)}<span class="note">（${g.items.length}）</span></h4><div class="tlinks">${g.items.map(lk).join("")}</div></div>`).join("")}`;
 }
 document.addEventListener("click",e=>{
@@ -904,7 +905,7 @@ function renderOverview(){
   const owners=Object.entries(om).sort((a,b)=>(a[0]==="未指派")-(b[0]==="未指派")||b[1].length-a[1].length).slice(0,7);
   const omax=Math.max(1,...owners.map(o=>o[1].length));
   const ownerBars=owners.map(([o,list])=>{const tt=tally(list);
-    return `<div class="brow"><div class="blab"><span>${esc(o)}</span><span class="mono">${list.length} 項${coN[o]?`<button class="cobtn" data-colist="${esc(o)}" data-tip="列出協辦的控制措施">＋協辦 ${coN[o]}</button>`:""}</span></div><div style="width:${Math.max(8,list.length/omax*100)}%">${stackBar(tt,list.length,"owner:"+o)}</div></div>`}).join("");
+    return `<div class="brow"><div class="blab"><span>${esc(o)}</span><span class="mono">${list.length} 項${coN[o]?`<button class="cobtn" data-colist="${esc(o)}" data-tip="列出協辦的控制措施">＋協辦 ${coN[o]}</button>`:""}${o!=="未指派"?`<button class="cobtn" data-followup="${esc(o)}" data-tip="整理催件訊息、匯出個人填報表或局部匯回">催件</button>`:""}</span></div><div style="width:${Math.max(8,list.length/omax*100)}%">${stackBar(tt,list.length,"owner:"+o)}</div></div>`}).join("");
   const rows=THEMES.map(t=>{
     const list=ANNEX.filter(x=>x.theme===t.id);
     return `<div class="heat-row"><div class="lab"><span>A.${t.id}　${t.name}（${list.length} 項）</span></div><div class="cells">${
@@ -1167,8 +1168,8 @@ function renderProjects(){
         <label class="lbl">專案名稱<span class="form" style="margin:0"><input id="renameIn" value="${esc(p.name)}" ${p.archived?"disabled":""}><button class="btn" id="renameBtn" ${p.archived?"disabled":""}>重新命名</button></span></label>
         <label class="lbl">驗證範圍<span class="form" style="margin:0"><input id="scopeIn" ${p.archived?"disabled":""} value="${esc(p.scope||"")}" placeholder="例如：總部資訊系統與客服中心"><button class="btn" id="scopeBtn" ${p.archived?"disabled":""}>更新範圍</button></span></label>
       </div>
-      <div class="form"><button class="btn primary" id="xls2">匯出稽核用 SoA</button><button class="btn" id="xlsFull2">匯出工作底稿</button><button class="btn" id="jsonOut">匯出專案檔（JSON）</button>${p.archived?"":`<button class="btn" data-arch="1" data-tip="年度結束、驗證完成後封存，保留當時的完整狀態">封存為唯讀</button>`}</div>
-      <p class="note" style="margin:10px 0 0"><b>稽核用 SoA</b>：正式文件格式（主題、編號、名稱、適用性、理由代碼、執行狀態、實施方式／排除理由、證據位置），統計用公式計算，可直接提供稽核。<b>工作底稿</b>：另含產業建議、關聯風險、風險登錄表、風險評鑑準則、連動檢查、改善追蹤、條款 4–10 檢核、統計摘要與修改紀錄，供內部追蹤。專案檔可在其他電腦匯入繼續編輯。</p>
+      <div class="form"><button class="btn primary" id="xls2">匯出稽核用 SoA</button><button class="btn" id="xlsFull2">匯出工作底稿</button><button class="btn" id="jsonOut">匯出專案檔（JSON）</button>${p.archived?"":`<button class="btn" id="xlsxMergeIn" data-tip="匯入同事填回的個人填報表或工作底稿，預覽差異後局部更新">局部匯回填報表</button><button class="btn" data-arch="1" data-tip="年度結束、驗證完成後封存，保留當時的完整狀態">封存為唯讀</button>`}</div>
+      <p class="note" style="margin:10px 0 0"><b>稽核用 SoA</b>：正式文件格式（主題、編號、名稱、適用性、理由代碼、執行狀態、實施方式／排除理由、證據位置），統計用公式計算，可直接提供稽核。<b>工作底稿</b>：另含產業建議、關聯風險、風險登錄表、風險評鑑準則、連動檢查、改善追蹤、條款 4–10 檢核、統計摘要與修改紀錄，供內部追蹤。<b>局部匯回填報表</b>：可把同事填回的個人填報表預覽差異後合併進目前專案。</p>
     </div>`}
   </div>
   <div class="pcol">
@@ -1184,6 +1185,7 @@ function renderProjects(){
   const on=(id,fn)=>{const el=$("#"+id);if(el)el.addEventListener("click",fn)};
   on("pNew",()=>goNew());
   on("xlsxIn",()=>$("#xlsxFile").click());
+  on("xlsxMergeIn",()=>$("#xlsxMergeFile").click());
   const dp=$("#docForm");if(dp)dp.addEventListener("input",e=>{const k=e.target.dataset.doc;if(!k)return;const p=cur();
     p.doc=sanitizeDoc({...(p.doc||{}),[k]:e.target.value});if(!p.sample){p.changesSinceBackup=(p.changesSinceBackup||0)+1}saveSoon();
     const d=p.doc,need=docNeedKeys(d);dp.querySelectorAll("[data-doc]").forEach(el=>el.classList.toggle("need",need.includes(el.dataset.doc)));
@@ -1313,6 +1315,7 @@ function exportComparison(){
 function goNew(){homePick="create";tab="home";render();const n=$("#hName");if(n){n.focus({preventScroll:true});$("#pk-create").scrollIntoView({block:"start"})}}
 function resetBuilt(){["annex"].forEach(v=>delete $("#view-"+v).dataset.built)}
 $("#xlsxFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)importExcelFile(f)});
+$("#xlsxMergeFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)importPartialExcelFile(f)});
 /* 核准要填的欄位：狀態不是「已核准」時，標出還沒填的核准人、核准日期與狀態 */
 const DOC_NEED=["approver","approvedAt","status"];
 function docNeedKeys(d){return d.status==="已核准"?[]:DOC_NEED.filter(k=>k==="status"||!String(d[k]||"").trim())}
@@ -1430,7 +1433,7 @@ function peoplePanel(p){
   const rows=ps.map(n=>{const k=assignedTo(n).length;
     if(personEdit===n)return `<li><input id="pplRename" value="${esc(n)}" aria-label="新名稱" style="flex:1 1 160px"><button class="btn primary" data-ppl="rsave" data-name="${esc(n)}">儲存</button><button class="btn" data-ppl="cancel">取消</button></li>`;
     if(personDel===n)return `<li><span class="pn">${esc(n)}</span><span class="saved">${k?`${k} 項會改為未指派`:"沒有指派任何項目"}</span><button class="btn danger" data-ppl="del2" data-name="${esc(n)}">確認刪除</button><button class="btn" data-ppl="cancel">取消</button></li>`;
-    return `<li><span class="pn">${esc(n)}</span><button class="chip" data-ppl="show" data-name="${esc(n)}" ${k?"":"disabled"}>${k} 項</button><span class="pacts"><button class="btn" data-ppl="rename" data-name="${esc(n)}">重新命名</button><button class="btn" data-ppl="del" data-name="${esc(n)}">刪除</button></span></li>`}).join("");
+    return `<li><span class="pn">${esc(n)}</span><button class="chip" data-ppl="show" data-name="${esc(n)}" ${k?"":"disabled"}>${k} 項</button><span class="pacts"><button class="btn" data-ppl="followup" data-name="${esc(n)}" ${k?"":"disabled"}>催件／填報</button><button class="btn" data-ppl="rename" data-name="${esc(n)}">重新命名</button><button class="btn" data-ppl="del" data-name="${esc(n)}">刪除</button></span></li>`}).join("");
   return `<div class="panel" style="margin-top:18px" id="pplPanel"><div class="secthead"><h3>負責人名單</h3><span class="note">在附錄 A、條款與詳情中輸入負責人時可直接選用。改名會同步更新所有已指派的項目。</span></div>
     ${ps.length?`<ul class="ppl">${rows}</ul>`:`<p class="note">名單是空的。新增後，負責人欄位就能直接選擇。</p>`}
     <form class="form" id="pplAdd"><input id="pplNew" placeholder="例如：資訊部 王經理" aria-label="新增負責人" style="flex:1 1 200px"><button class="btn primary">新增負責人</button></form></div>`;
@@ -1438,6 +1441,7 @@ function peoplePanel(p){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-ppl]");if(!b)return;
   const a=b.dataset.ppl,n=b.dataset.name;
+  if(a==="followup"){openOwnerDrawer(n);return}
   if(a==="rename"){personEdit=n;personDel=null}
   if(a==="del"){personDel=n;personEdit=null}
   if(a==="cancel"){personEdit=personDel=null}
@@ -2619,3 +2623,160 @@ document.querySelectorAll(".sbrand,.mbrand").forEach(el=>{
   t.addEventListener("click",()=>setTimeout(()=>{const b=t.querySelector('[aria-selected="true"]');if(b)b.scrollIntoView({block:"nearest",inline:"nearest"});upd()},0));
 })();
 document.addEventListener("input",e=>{const el=e.target;if(el.matches&&el.matches("[data-reason],input[data-f=evidence]"))el.title=el.value});
+
+/* ================= 負責人催件、個人填報表與局部匯回 ================= */
+function exportOwnerExcel(owner,scope){
+  if(typeof writeXlsxFile!=="function"){toast("Excel 元件沒有載入，請確認 vendor/write-excel-file.min.js 存在");return}
+  const p=cur();if(!p)return;
+  writeXlsxFile(buildOwnerWorkbook(p,owner,{scope})).toBlob()
+    .then(blob=>saveFile(`個人填報表_${safeName(owner)}_${new Date().toISOString().slice(0,10)}.xlsx`,blob,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+    .catch(err=>{console.error(err);toast("Excel 產生失敗："+(err&&err.message||err))});
+}
+function openOwnerDrawer(owner){
+  const p=cur();if(!p)return;
+  const who=String(owner||"").trim();if(!who)return;
+  const sum=ownerSummary(p,who),c=sum.counts;
+  let scope=c.pending?"pending":"all",includeCo=false;
+  const host=$("#drawerHost");
+  host.innerHTML=`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="負責人催件與填報">
+    <button class="btn x" data-close>關閉</button>
+    <div class="code">負責人催件與填報</div><h2>${esc(who)}</h2>
+    <div class="owsum">
+      <span class="${c.pending?"warn":""}">待補 <b>${c.pending}</b> 項</span>
+      <span>控制措施 <b>${c.ctlPending}</b>/${sum.controls.length}</span>
+      <span>條款 <b>${c.clausePending}</b>/${sum.clauses.length}</span>
+      <span>風險 <b>${c.riskPending}</b>/${sum.risks.length}</span>
+      <span>改善 <b>${c.actPending}</b></span>
+      ${sum.coControls.length?`<span>協辦 <b>${sum.coControls.length}</b></span>`:""}
+    </div>
+    <div class="owbar">
+      <div class="seg" id="owSeg"><button type="button" data-owsc="pending" aria-pressed="${scope==="pending"}">只列待補（${c.pending}）</button><button type="button" data-owsc="all" aria-pressed="${scope==="all"}">全部負責（${c.total}）</button></div>
+      ${sum.coControls.length?`<label class="pmanon" style="margin:0"><input type="checkbox" id="owCo"> 一併列出協辦項目</label>`:""}
+    </div>
+    <div class="dgact">
+      <div><b>1. 複製催件訊息</b><span class="note">直接貼到 Teams、Email 或 LINE 給對方；文字可先自行微調再複製</span>
+        <textarea id="owText" class="pmtext" rows="10"></textarea>
+        <div class="form" style="margin-top:8px"><button class="btn primary" id="owCopy">複製催件訊息</button><span class="saved" id="owLen"></span></div>
+      </div>
+      <div><b>2. 個人填報表（Excel）與局部匯回</b><span class="note">匯出只含「${esc(who)}」負責項目的精簡 Excel（不含適用性欄，避免誤改判定）；同事填好寄回後點「局部匯回」預覽差異再套用，不會蓋掉其他人的資料</span>
+        <div class="form" style="margin-top:8px">
+          <button class="btn" id="owXls">下載個人填報表（Excel）</button>
+          <button class="btn" id="owMerge" ${p.archived?`disabled title="已封存的專案無法匯回，請先在專案管理解除封存"`:""}>局部匯回填報表</button>
+        </div>
+      </div>
+    </div>
+    <details style="margin-top:12px" id="owDet"><summary style="cursor:pointer;font-size:13.5px;color:var(--accent)">查看清單明細（點項目可直接開啟）</summary><div id="owList"></div></details>
+  </aside>`;
+  const ta=$("#owText"),len=$("#owLen"),listEl=$("#owList");
+  const refresh=()=>{
+    ta.value=ownerFollowupText(p,who,{scope,includeCo});
+    len.textContent=`約 ${ta.value.length} 字`;
+    host.querySelectorAll("[data-owsc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.owsc===scope)));
+    const ctls=scope==="all"?sum.controls:sum.controls.filter(x=>x.pending);
+    const cls=scope==="all"?sum.clauses:sum.clauses.filter(x=>x.pending);
+    const rks=scope==="all"?sum.risks:sum.risks.filter(x=>x.pending);
+    const acts=sum.actions;
+    const rows=[
+      ...ctls.map(x=>`<li><button class="linkbtn" style="padding:0;text-align:left" data-open="${esc(x.code)}"><b>${esc(x.code)}</b> ${esc(x.name)}</button><span class="${x.gaps.length?"owgap":"owok"}">${esc(x.gaps.join("、")||x.statusLabel)}</span></li>`),
+      ...cls.map(x=>`<li><button class="linkbtn" style="padding:0;text-align:left" data-open="${esc(x.code)}"><b>條款 ${esc(x.code)}</b> ${esc(x.name)}</button><span class="${x.gaps.length?"owgap":"owok"}">${esc(x.gaps.join("、")||x.statusLabel)}</span></li>`),
+      ...rks.map(x=>`<li><button class="linkbtn" style="padding:0;text-align:left" data-risk="${esc(x.id)}"><b>${esc(x.id)}</b> ${esc(x.title)}</button><span class="${x.gaps.length?"owgap":"owok"}">${esc(x.gaps.join("、")||x.status||"處理中")}</span></li>`),
+      ...acts.map(x=>`<li><button class="linkbtn" style="padding:0;text-align:left" data-act="${esc(x.id)}"><b>${esc(x.id)}</b> ${esc(x.title)}</button><span class="owgap">${esc(x.gaps.join("、"))}</span></li>`)
+    ];
+    listEl.innerHTML=rows.length?`<ul class="owitems">${rows.join("")}</ul>`:`<p class="note" style="margin:8px 0 0">這個篩選條件下沒有項目。</p>`;
+  };
+  host.querySelectorAll("[data-owsc]").forEach(b=>b.addEventListener("click",()=>{scope=b.dataset.owsc;refresh()}));
+  const coChk=$("#owCo");if(coChk)coChk.addEventListener("change",e=>{includeCo=e.target.checked;refresh()});
+  $("#owCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(ta.value);toast("已複製催件訊息")}catch(e){ta.focus();ta.select();toast("請按 Ctrl+C 複製選取的文字")}});
+  $("#owXls").addEventListener("click",()=>exportOwnerExcel(who,scope));
+  $("#owMerge").addEventListener("click",()=>{if(!p.archived)$("#xlsxMergeFile").click()});
+  host.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeDrawer));
+  refresh();
+}
+function revertPartialMerge(p,undo){
+  if(!p||!Array.isArray(undo))return;
+  const rMap=Object.fromEntries((p.risks||[]).map(r=>[r.id,r]));
+  const aMap=Object.fromEntries((p.actions||[]).map(a=>[a.id,a]));
+  for(let i=undo.length-1;i>=0;i--){
+    const u=undo[i];
+    if(u.kind==="ctl"&&p.controls&&p.controls[u.code])p.controls[u.code][u.field]=u.val===undefined?"":u.val;
+    else if(u.kind==="clause"&&p.clauses&&p.clauses[u.code])p.clauses[u.code][u.field]=u.val===undefined?"":u.val;
+    else if(u.kind==="risk"&&rMap[u.code])rMap[u.code][u.field]=u.val;
+    else if(u.kind==="action"&&aMap[u.code])aMap[u.code][u.field]=u.val;
+  }
+}
+async function importPartialExcelFile(f){
+  const p=cur();
+  if(!p){toast("請先開啟一個專案再局部匯回");return}
+  if(p.archived){toast("已封存的專案為唯讀，請先解除封存");return}
+  if(typeof readXlsxFile!=="function"){toast("Excel 讀取元件沒有載入，請確認 vendor/read-excel-file.min.js 存在");return}
+  if(f.size>MAX_IMPORT_BYTES){toast("檔案超過 5 MB");return}
+  try{
+    const sheets=await readXlsxFile(f);
+    const diff=diffPartialWorkbook(p,sheets);
+    openPartialMergeDrawer(diff,f.name);
+  }catch(err){
+    const msg=err&&/[\u4e00-\u9fff]/.test(err.message)?err.message:"檔案不是有效的 Excel（.xlsx）檔，或已損毀";
+    toast("無法讀取填報表："+msg);
+  }
+}
+function openPartialMergeDrawer(diff,fileName){
+  const p=cur();if(!p)return;
+  const host=$("#drawerHost");
+  const groups=[];const gMap={};
+  const kindLbl={ctl:"控制措施",clause:"條款",risk:"風險",action:"改善事項"};
+  for(const ch of diff.changes){
+    const gk=ch.kind+":"+ch.code;
+    if(!gMap[gk]){gMap[gk]={kind:ch.kind,code:ch.code,title:ch.title,items:[]};groups.push(gMap[gk])}
+    gMap[gk].items.push(ch);
+  }
+  host.innerHTML=`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="局部匯回預覽">
+    <button class="btn x" data-close>關閉</button>
+    <div class="code">局部匯回預覽・套用至「${esc(p.name)}」</div><h2>${esc(fileName||"填報表")}</h2>
+    <ul class="kvlist" style="margin-top:12px">
+      <li><span>讀取的工作表</span><b>${esc(diff.sheets.join("、")||"—")}</b></li>
+      <li><span>比對項目</span><b>${diff.matchedRows} 列（${diff.unchanged} 列無變動）</b></li>
+      <li><span>發現欄位變更</span><b>${diff.changes.length} 筆</b></li>
+    </ul>
+    ${p.sample?`<p class="warnhint" style="margin-top:10px">目前在範例專案中，套用後的修改不會永久儲存。</p>`:""}
+    ${diff.changes.length?`
+      <div class="owbar" style="margin-top:12px">
+        <span class="note" id="pmSelInfo">已勾選 ${diff.changes.length}／${diff.changes.length} 筆變更</span>
+        <span style="display:flex;gap:8px"><button type="button" class="linkbtn" id="pmAll">全選</button><button type="button" class="linkbtn" id="pmNone">全不選</button></span>
+      </div>
+      <div id="pmGroups">${groups.map(g=>`<div class="pmgrp">
+        <div class="pmgrp-h"><span class="mono">${esc(g.code)}</span><b>${esc(g.title)}</b><span class="note" style="margin-left:auto">${kindLbl[g.kind]||""}</span></div>
+        <div class="pmdiff">${g.items.map(ch=>`<label><input type="checkbox" data-pmid="${esc(ch.id)}" checked><span><span class="pmfld">${esc(ch.fieldLabel)}：</span><span class="pmold">${esc(ch.from)}</span> → <span class="pmnew">${esc(ch.to)}</span></span></label>`).join("")}</div>
+      </div>`).join("")}</div>`:
+      `<p class="note" style="margin-top:14px">檔案中的內容與目前專案完全相同，沒有需要更新的欄位。</p>`}
+    ${diff.skipped.length?`<h3 style="margin-top:14px">已略過或注意事項（${diff.skipped.length}）</h3><ul class="cklist">${diff.skipped.map(s=>`<li class="ck warn"><span class="ckmsg">${esc(s)}</span></li>`).join("")}</ul>`:""}
+    <div class="form" style="margin-top:16px">
+      ${diff.changes.length?`<button class="btn primary" id="pmApply">套用已勾選的 ${diff.changes.length} 筆變更</button>`:""}
+      <button class="btn" data-close>${diff.changes.length?"取消":"關閉"}</button>
+    </div>
+  </aside>`;
+  const boxes=()=>[...host.querySelectorAll("[data-pmid]")];
+  const updBtn=()=>{
+    const n=boxes().filter(b=>b.checked).length,tot=diff.changes.length;
+    const info=$("#pmSelInfo"),btn=$("#pmApply");
+    if(info)info.textContent=`已勾選 ${n}／${tot} 筆變更`;
+    if(btn){btn.disabled=!n;btn.textContent=`套用已勾選的 ${n} 筆變更`}
+  };
+  boxes().forEach(b=>b.addEventListener("change",updBtn));
+  const bAll=$("#pmAll");if(bAll)bAll.addEventListener("click",()=>{boxes().forEach(b=>b.checked=true);updBtn()});
+  const bNone=$("#pmNone");if(bNone)bNone.addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);updBtn()});
+  const bApply=$("#pmApply");
+  if(bApply)bApply.addEventListener("click",()=>{
+    const ids=boxes().filter(b=>b.checked).map(b=>b.dataset.pmid);
+    if(!ids.length)return;
+    const {count,undo}=applyPartialMerge(p,diff.changes,ids);
+    if(!p.sample){p.changesSinceBackup=(p.changesSinceBackup||0)+count;save()}
+    resetBuilt();closeDrawer();render();
+    undoToast(`已局部匯回並更新 ${count} 筆欄位`,()=>{revertPartialMerge(p,undo);if(!p.sample)save();resetBuilt();render()});
+  });
+  host.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeDrawer));
+}
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-followup]");if(!f)return;
+  e.stopPropagation();openOwnerDrawer(f.dataset.followup);
+});
+
