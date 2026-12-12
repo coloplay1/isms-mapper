@@ -337,3 +337,231 @@ function importWorkbook(sheets,opts={}){
   if(!report.controls&&!report.risks)throw new Error(`找不到 SoA 或風險評鑑表：需要有「控制措施編號」加「適用性」欄，或「風險編號」加風險描述、可能性等欄位${report.seen.length?`（已檢查工作表：${report.seen.slice(0,6).join("、")}${report.seen.length>6?" 等":""}）`:""}。可下載空白範本對照欄位名稱`);
   return {raw,report};
 }
+
+/* ---------- 負責人個人填報表與局部匯回 ---------- */
+/* 產出只含單一負責人項目的精簡 Excel：不含「適用性」欄，避免誤改 SoA 適用性判定；
+   對方填好執行狀態、實施方式、證據位置或進度後，寄回即可用 diffPartialWorkbook / applyPartialMerge 局部合併。 */
+function buildOwnerWorkbook(p,owner,opts={}){
+  const scope=opts.scope==="all"?"all":"pending";
+  const now=opts.now||new Date();
+  const sum=ownerSummary(p,owner,now);
+  const {H,V,W,table,T}=sheetKit(p);
+  const ctls=scope==="all"?sum.controls:sum.controls.filter(x=>x.pending);
+  const cls=scope==="all"?sum.clauses:sum.clauses.filter(x=>x.pending);
+  const rks=scope==="all"?sum.risks:sum.risks.filter(x=>x.pending);
+  const acts=sum.actions;
+  const header=(title,hint)=>[
+    [{value:`${title}｜${sum.owner}`,fontWeight:"bold",fontSize:14}],
+    [T(`${p.org||p.name||""}${p.scope?"｜驗證範圍："+p.scope:""}`)],
+    [T(hint)],
+    []
+  ];
+  const sheets=[];
+  if(ctls.length){
+    const rows=ctls.map(x=>[x.code,x.name,x.gaps.join("、")||"例行確認",x.statusLabel,x.impl,x.evidence,x.evExample,sum.owner]);
+    sheets.push({sheet:"控制措施填報",stickyRowsCount:5,columns:W([12,24,18,12,30,28,28,14]),
+      data:[...header("附錄 A 控制措施填報表","請填寫「執行狀態」「實施方式」「證據位置」，完成後寄回資安窗口即可局部匯回；執行狀態可填：未開始、部分實施、已實施"),
+        ...table(["控制措施編號","控制措施","待補說明","執行狀態","實施方式","證據位置","常見證據參考","負責人"],rows)]});
+  }
+  if(cls.length){
+    const rows=cls.map(x=>[x.code,x.name,x.gaps.join("、")||"例行確認",x.statusLabel,x.evidence,sum.owner]);
+    sheets.push({sheet:"條款4-10填報",stickyRowsCount:5,columns:W([10,24,18,12,30,14]),
+      data:[...header("管理系統條款 4–10 填報表","請填寫「執行狀態」「證據位置」，完成後寄回資安窗口即可局部匯回；執行狀態可填：未開始、部分實施、已實施"),
+        ...table(["條款","名稱","待補說明","執行狀態","證據位置","負責人"],rows)]});
+  }
+  if(rks.length){
+    const lvTxt=s=>s?`${s}（${riskLevel(s,p).label}）`:"";
+    const rows=rks.map(x=>[x.id,x.title,lvTxt(x.score),TREAT_EXPORT[x.treat]||"",x.plan,x.due,x.status,x.accepted?"已核准":"",sum.owner]);
+    sheets.push({sheet:"風險處理填報",stickyRowsCount:5,columns:W([10,28,12,10,30,12,12,12,14]),
+      data:[...header("風險處理計畫填報表","請更新「處理計畫」「預計完成」「處理狀態」（規劃中／處理中／已完成）或「擁有者核准」（已核准），寄回後即可局部匯回"),
+        ...table(["風險編號","風險描述","固有風險","處理方式","處理計畫","預計完成","處理狀態","擁有者核准","風險擁有者"],rows)]});
+  }
+  if(acts.length){
+    const rows=acts.map(x=>{const a=(p.actions||[]).find(y=>y.id===x.id)||{};
+      return [x.id,x.typeLabel,x.title,a.correction||"",a.cause||"",a.action||"",x.due,x.status,a.doneAt||"",a.verify||"",sum.owner]});
+    sheets.push({sheet:"改善事項填報",stickyRowsCount:5,columns:W([9,12,28,22,24,28,12,12,12,24,14]),
+      data:[...header("改善事項填報表","請更新「立即處置」「原因分析」「改善或矯正措施」「預計完成」「狀態」（待處理／處理中／已完成）與「完成日期」，寄回後即可局部匯回"),
+        ...table(["編號","類型","事項描述","立即處置","原因分析","改善或矯正措施","預計完成","狀態","完成日期","有效性確認","負責人"],rows)]});
+  }
+  if(!sheets.length){
+    sheets.push({sheet:"填報清單",columns:W([16,44]),
+      data:[...header("負責人填報清單","目前沒有需要補充的項目。"),[H("說明"),V(`${sum.owner} 目前沒有待補項目`)]]});
+  }
+  return sheets;
+}
+
+const PARTIAL_FIELD_LABEL={
+  ctl:{status:"執行狀態",impl:"實施方式",evidence:"證據位置",owner:"負責人",co:"協辦單位"},
+  clause:{status:"執行狀態",evidence:"證據位置",owner:"負責人"},
+  risk:{plan:"處理計畫",due:"預計完成",status:"處理狀態",accepted:"擁有者核准",owner:"風險擁有者"},
+  action:{correction:"立即處置",cause:"原因分析",action:"改善或矯正措施",due:"預計完成",status:"狀態",doneAt:"完成日期",verify:"有效性確認",owner:"負責人"}
+};
+/* 比對同事填回的 Excel（個人填報表或完整工作底稿）與目前專案的差異。
+   只比對有填值的欄位，不會清空既有資料、不會新增或刪除項目，也不會修改適用性判定。 */
+function diffPartialWorkbook(p,sheets){
+  if(!p)throw new Error("目前沒有開啟的專案");
+  const changes=[],skipped=[],usedSheets=[],seen=[];
+  let matchedRows=0,unchanged=0;
+  const addSkip=m=>{if(skipped.length<40)skipped.push(m)};
+  const ctl=code=>(p.controls||{})[code]||{app:"",status:0,owner:"",evidence:"",reason:"",impl:"",co:""};
+  const cls=code=>(p.clauses||{})[code]||{status:0,owner:"",evidence:""};
+  const rMap=Object.fromEntries((p.risks||[]).map(r=>[r.id,r]));
+  const aMap=Object.fromEntries((p.actions||[]).map(a=>[a.id,a]));
+  const seenIds=new Set();
+  const pushDiff=(kind,code,title,field,fromVal,toVal,fmt)=>{
+    const id=`${kind}:${code}:${field}`;
+    if(fromVal===toVal||seenIds.has(id))return false;
+    seenIds.add(id);
+    const f=fmt||(v=>v===""||v==null?"（空白）":String(v));
+    changes.push({id,kind,code,title,field,fieldLabel:(PARTIAL_FIELD_LABEL[kind]||{})[field]||field,fromVal,toVal,from:f(fromVal),to:f(toVal)});
+    return true;
+  };
+  const statusVal=t=>{if(!t)return null;if(t in STATUS_ALIAS)return STATUS_ALIAS[t];const k=STATUS.findIndex(s=>s.label===t);return k<0?null:k};
+
+  for(const {sheet,data} of sheets||[]){
+    if(!Array.isArray(data))continue;
+    seen.push(sheet);
+    // 1. 控制措施（可無適用性欄，只要有控制措施編號＋任一可填欄位）
+    const hs=findHeader(data,IMPORT_COLS.soa.code);
+    const ms=hs>=0?mapColumns(data[hs],IMPORT_COLS.soa):null;
+    if(ms&&["status","impl","evidence","owner","co"].some(k=>k in ms)){
+      let hit=false;
+      for(const row of data.slice(hs+1)){
+        const code=cellText(row&&row[ms.code]);if(!/^A\.\d\.\d+$/.test(code))continue;
+        const c=ANNEX_MAP[code];if(!c){addSkip(`${code} 不是 2022 版附錄 A 編號，已略過`);continue}
+        const curV=ctl(code);
+        if(curV.app==="N"){addSkip(`${code} ${c.name} 目前判為不適用，已略過`);continue}
+        hit=true;matchedRows++;
+        const g=k=>k in ms?cellText(row[ms[k]]):"";
+        let rowChanged=false;
+        const stTxt=g("status"),st=statusVal(stTxt);
+        if(st!==null){
+          if(curV.app!=="Y")addSkip(`${code} 尚未判定適用性，未更新執行狀態（${stTxt}）`);
+          else if(pushDiff("ctl",code,c.name,"status",curV.status||0,st,v=>STATUS[v]?STATUS[v].label:String(v)))rowChanged=true;
+        }
+        for(const f of ["impl","evidence","owner","co"]){
+          const v=g(f);if(!v)continue;
+          const next=f==="co"?normCo(v):v;
+          if(pushDiff("ctl",code,c.name,f,curV[f]||"",next))rowChanged=true;
+        }
+        if(!rowChanged)unchanged++;
+      }
+      if(hit)usedSheets.push(sheet);
+      continue;
+    }
+    // 2. 改善事項（需有編號＋事項描述或改善欄位）
+    const ha=findHeader(data,IMPORT_COLS.action.title);
+    const ma=ha>=0?mapColumns(data[ha],IMPORT_COLS.action):null;
+    if(ma&&"id" in ma&&["status","action","cause","correction","verify","doneAt","due","owner"].some(k=>k in ma)){
+      let hit=false;
+      for(const row of data.slice(ha+1)){
+        const id=cellText(row&&row[ma.id]);if(!/^I-\d{1,4}$/.test(id))continue;
+        const curA=aMap[id];if(!curA){addSkip(`改善事項 ${id} 不在目前專案中，已略過`);continue}
+        hit=true;matchedRows++;
+        const g=k=>k in ma?cellText(row[ma[k]]):"";
+        let rowChanged=false;
+        for(const f of ["correction","cause","action","verify","owner"]){
+          const v=g(f);if(v&&pushDiff("action",id,curA.title||id,f,curA[f]||"",v))rowChanged=true;
+        }
+        for(const f of ["due","doneAt"]){
+          if(!(f in ma))continue;
+          const v=dueFrom(row[ma[f]]);if(v&&pushDiff("action",id,curA.title||id,f,curA[f]||"",v))rowChanged=true;
+        }
+        const st=g("status").replace(/（.*）$/,"");
+        if(st&&ACTION_STATUS.includes(st)&&pushDiff("action",id,curA.title||id,"status",curA.status||"",st))rowChanged=true;
+        if(!rowChanged)unchanged++;
+      }
+      if(hit)usedSheets.push(sheet);
+      continue;
+    }
+    // 3. 風險處理（需有風險編號＋處理相關欄位）
+    const hr=findHeader(data,IMPORT_COLS.risk.id);
+    const mr=hr>=0?mapColumns(data[hr],IMPORT_COLS.risk):null;
+    if(mr&&["plan","due","status","accepted","owner"].some(k=>k in mr)){
+      let hit=false;
+      for(const row of data.slice(hr+1)){
+        const id=cellText(row&&row[mr.id]);if(!/^[A-Z]{1,4}-\d{1,4}$/.test(id))continue;
+        const curR=rMap[id];if(!curR){addSkip(`風險 ${id} 不在目前專案中，已略過`);continue}
+        hit=true;matchedRows++;
+        const g=k=>k in mr?cellText(row[mr[k]]):"";
+        let rowChanged=false;
+        for(const f of ["plan","owner"]){
+          const v=g(f);if(v&&pushDiff("risk",id,curR.title||id,f,curR[f]||"",v))rowChanged=true;
+        }
+        if("due" in mr){
+          const v=dueFrom(row[mr.due]);if(v&&pushDiff("risk",id,curR.title||id,"due",curR.due||"",v))rowChanged=true;
+        }
+        const st=g("status");
+        if(st&&RISK_STATUS.includes(st)&&pushDiff("risk",id,curR.title||id,"status",curR.status||"",st))rowChanged=true;
+        const accTxt=g("accepted");
+        if(accTxt){
+          const acc=/已核准|^是$|^Y$|✓|^V$/i.test(accTxt)?true:/^(未核准|否|N|No)$/i.test(accTxt)?false:null;
+          if(acc!==null&&pushDiff("risk",id,curR.title||id,"accepted",!!curR.accepted,acc,v=>v?"已核准":"未核准"))rowChanged=true;
+        }
+        if(!rowChanged)unchanged++;
+      }
+      if(hit)usedSheets.push(sheet);
+      continue;
+    }
+    // 4. 條款 4–10
+    const hc=findHeader(data,IMPORT_COLS.clause.code);
+    const mc=hc>=0?mapColumns(data[hc],IMPORT_COLS.clause):null;
+    if(mc&&["status","evidence","owner"].some(k=>k in mc)){
+      let hit=false;
+      for(const row of data.slice(hc+1)){
+        const code=cellText(row&&row[mc.code]);const c=CLAUSE_MAP[code];if(!c)continue;
+        hit=true;matchedRows++;
+        const curV=cls(code);
+        const g=k=>k in mc?cellText(row[mc[k]]):"";
+        let rowChanged=false;
+        const st=statusVal(g("status"));
+        if(st!==null&&pushDiff("clause",code,c.name,"status",curV.status||0,st,v=>STATUS[v]?STATUS[v].label:String(v)))rowChanged=true;
+        for(const f of ["evidence","owner"]){
+          const v=g(f);if(v&&pushDiff("clause",code,c.name,f,curV[f]||"",v))rowChanged=true;
+        }
+        if(!rowChanged)unchanged++;
+      }
+      if(hit)usedSheets.push(sheet);
+    }
+  }
+  if(!usedSheets.length&&!skipped.length){
+    throw new Error(`找不到可局部匯回的工作表（需要有「控制措施編號」「條款」「風險編號」或改善「編號」欄${seen.length?`；已檢查：${seen.slice(0,6).join("、")}`:""}）`);
+  }
+  return {changes,skipped,sheets:usedSheets,matchedRows,unchanged};
+}
+
+/* 將已勾選的局部變更套用到專案 p，並回傳可復原的紀錄 undo（交給 undoToast 使用） */
+function applyPartialMerge(p,changes,selectedIds,now){
+  const sel=selectedIds?new Set(selectedIds):null;
+  const list=(changes||[]).filter(ch=>!sel||sel.has(ch.id));
+  const undo=[],ts=(now?+now:Date.now());
+  if(!p.controls)p.controls={};
+  if(!p.clauses)p.clauses={};
+  if(!Array.isArray(p.log))p.log=[];
+  const rMap=Object.fromEntries((p.risks||[]).map(r=>[r.id,r]));
+  const aMap=Object.fromEntries((p.actions||[]).map(a=>[a.id,a]));
+  for(const ch of list){
+    if(ch.kind==="ctl"){
+      const v=p.controls[ch.code]||(p.controls[ch.code]={app:"",status:0,owner:"",evidence:"",reason:""});
+      undo.push({kind:"ctl",code:ch.code,field:ch.field,val:v[ch.field]});
+      v[ch.field]=ch.toVal;
+      p.log.push({t:ts,c:ch.code,f:ch.field,from:ch.fromVal,to:ch.toVal});
+    }else if(ch.kind==="clause"){
+      const v=p.clauses[ch.code]||(p.clauses[ch.code]={status:0,owner:"",evidence:""});
+      undo.push({kind:"clause",code:ch.code,field:ch.field,val:v[ch.field]});
+      v[ch.field]=ch.toVal;
+      p.log.push({t:ts,c:ch.code,f:ch.field,from:ch.fromVal,to:ch.toVal});
+    }else if(ch.kind==="risk"){
+      const r=rMap[ch.code];if(!r)continue;
+      undo.push({kind:"risk",code:ch.code,field:ch.field,val:r[ch.field]});
+      r[ch.field]=ch.toVal;
+    }else if(ch.kind==="action"){
+      const a=aMap[ch.code];if(!a)continue;
+      undo.push({kind:"action",code:ch.code,field:ch.field,val:a[ch.field]});
+      a[ch.field]=ch.toVal;
+    }
+  }
+  if(p.log.length>500)p.log=p.log.slice(-500);
+  return {count:undo.length,undo};
+}
+

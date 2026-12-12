@@ -1015,3 +1015,21 @@ button.dl:disabled{opacity:.6;cursor:progress}
 @media (min-width:961px) and (max-height:760px){.sidetog{height:30px}.side .tsec{height:24px;padding-top:8px}}
 /* 手動收合／展開時直接切換，不播動畫：內容區寬度一次改好，避免文字在動畫中反覆換行而看起來在晃 */
 body.notrans .side,body.notrans .sidetog svg{transition:none!important}
+/* 負責人催件與局部匯回 */
+.owsum{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:13px;margin:10px 0 12px}
+.owsum b{font-family:var(--font-mono);color:var(--accent)}.owsum .warn b{color:var(--seal)}
+.owbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.owitems{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.owitems li{display:flex;gap:8px;align-items:baseline;justify-content:space-between;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px}
+.owitems .owgap{font-size:12px;color:var(--seal);white-space:nowrap}
+.owitems .owok{font-size:12px;color:var(--muted);white-space:nowrap}
+.pmgrp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);margin-bottom:10px}
+.pmgrp-h{display:flex;gap:8px;align-items:baseline;font-size:13.5px;margin-bottom:6px}.pmgrp-h .mono{color:var(--accent);font-weight:700}
+.pmdiff{display:grid;gap:6px}
+.pmdiff label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;line-height:1.45}
+.pmdiff input{margin-top:3px;flex:none}
+.pmfld{color:var(--muted);font-weight:600;white-space:nowrap}
+.pmold{color:var(--muted);text-decoration:line-through;word-break:break-word}
+.pmnew{color:var(--accent);font-weight:600;word-break:break-word}
+.rvhead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 6px}
+
