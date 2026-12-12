@@ -33,6 +33,22 @@ test('替換【公司名稱】：特殊字元跳脫、整段替換時拿掉黃�
   assert.equal(A.fillDocXml(xml, A.docFillMap({ org: '' })).count, 0);
 });
 
+test('替換與計數【公司名稱】：Word 拆成多個 <w:r>（含拼字標記與前後文）仍能正確替換，不跨越段落', () => {
+  const split = '<w:p><w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>【</w:t></w:r>' +
+    '<w:proofErr w:type="spellStart"/><w:r w:rsidR="00A1B2C3"><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>公司名稱</w:t></w:r>' +
+    '<w:proofErr w:type="spellEnd"/><w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>】</w:t></w:r></w:p>' +
+    '<w:p><w:r><w:t>茲制定【公司</w:t></w:r><w:r><w:t>名稱】政策與【公司名稱】規範</w:t></w:r></w:p>' +
+    '<w:p><w:r><w:t>跨段落【公司</w:t></w:r></w:p><w:p><w:r><w:t>名稱】不應合併</w:t></w:r></w:p>';
+  assert.equal(A.countDocXml(split, '【公司名稱】'), 3);
+  const r = A.fillDocXml(split, A.docFillMap({ org: '晨光 & 商務' }));
+  assert.equal(r.count, 3);
+  assert.ok(!r.xml.includes('w:highlight'), '跨 run 整段被替換時一併移除黃色螢光');
+  const plain = r.xml.replace(/<[^>]+>/g, '');
+  assert.ok(plain.includes('晨光 &amp; 商務'));
+  assert.ok(plain.includes('茲制定晨光 &amp; 商務政策與晨光 &amp; 商務規範'));
+  assert.ok(plain.includes('跨段落【公司名稱】不應合併'), '跨段落的碎片不可誤合併替換');
+});
+
 test('附錄資料：相關控制措施、風險，內容跳脫', () => {
   const p = proj(), d = A.DOC_MAP['POL-01'];
   const c = A.docContext(p, d);
