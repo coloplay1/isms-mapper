@@ -93,6 +93,37 @@ a.jl{color:var(--teal);font-weight:700;text-decoration:none;border-bottom:1px do
 .pg{font-size:7pt;color:var(--muted)}
 .tight td,.tight th{padding:1.05mm 2mm}
 .learn0 p{font-size:7.5pt;color:var(--muted);margin:2mm 0 0}
+.shot{flex-shrink:0}
+#p2 .lede{margin-bottom:2.8mm}
+#p2 .pick{margin:1.5mm 0 2.2mm}
+#p2 .pick .card{padding:3.4mm 3.8mm}
+#p2 .learn0{margin:2.8mm 0 0;padding:2.6mm 3.6mm}
+#p2 h3{margin:3.5mm 0 1.2mm}
+#p2 .tip{padding:2.2mm 3.2mm;margin:1.6mm 0}
+#p2 .tight td,#p2 .tight th{padding:.95mm 1.8mm;line-height:1.48}
+#p4 h3{margin:3.8mm 0 1.2mm}
+#p4 .lede{margin-bottom:3mm}
+#p4 .tip{margin:2.2mm 0 0;padding:2.2mm 3.2mm}
+#pA2 .lede{margin-bottom:2.4mm}
+#pA2 .shot{width:90%;margin-left:auto;margin-right:auto}
+#pA2 .cap{width:90%;margin-left:auto;margin-right:auto}
+#pA2 .row{margin-top:2.6mm !important}
+#pA2 .tip{margin:2mm 0;padding:2.2mm 3mm}
+#pA5 .lede{margin-bottom:2.2mm}
+#pA5 .shot{width:77%;margin-left:auto;margin-right:auto}
+#pA5 .cap{width:77%;margin-left:auto;margin-right:auto}
+#pA5 .steps>li{margin-bottom:1.6mm;line-height:1.52}
+#pA6 p{margin:0 0 1.5mm;line-height:1.52}
+#pA6 h3{margin:2.8mm 0 1.2mm}
+#pA6 .steps>li{margin-bottom:1.5mm;line-height:1.5}
+#pA6 .side{flex-basis:49mm}
+#pA6 > .shot{width:60%;margin-left:auto;margin-right:auto}
+#pA6 > .cap{width:60%;margin-left:auto;margin-right:auto}
+#pA6 table td,#pA6 table th{padding:1.15mm 2mm;line-height:1.45}
+#p18 table td,#p18 table th{padding:1.25mm 2mm;line-height:1.48}
+#p18 h3{margin:3.5mm 0 1.2mm}
+#p18 .check li{margin-bottom:.85mm;line-height:1.5}
+#p18 .cap{margin-top:2.6mm !important;line-height:1.48}
 </style>
 <style media="screen">
 html{scroll-padding-top:16px}
@@ -126,10 +157,10 @@ body{background:#e6ecea;font-size:9.6pt}
 </head>
 <body>
 <nav class="gnav" aria-label="頁次">
-  <div class="gnav-h"><b>ISMS 條款對照台 使用指南</b><div><a href="../">開啟工具</a><a href="../docs/user-guide.pdf?v=1.44.0">下載 PDF</a></div></div>
+  <div class="gnav-h"><b>ISMS 條款對照台 使用指南</b><div><a href="../">開啟工具</a><a href="../docs/user-guide.pdf?v=1.44.1">下載 PDF</a></div></div>
   <div class="gnav-l"><a href="#p1" data-n="1"><span>1</span>封面</a><div class="gnav-g">開始前</div><a href="#p2" data-n="2"><span>2</span>先選一條路線</a><a href="#p3" data-n="3"><span>3</span>工具裡的導入進度：8 個步驟</a><a href="#p4" data-n="4"><span>4</span>三個實用管理模型，在工具的哪裡</a><div class="gnav-g">路線 A</div><a href="#pA1" data-n="5"><span>5</span>建立專案，讓總覽帶路</a><a href="#pA2" data-n="6"><span>6</span>看懂總覽：進度與下一步</a><a href="#pA3" data-n="7"><span>7</span>確認風險準則，再新增風險</a><a href="#pA4" data-n="8"><span>8</span>評估與處理一個風險</a><a href="#pA5" data-n="9"><span>9</span>完成適用性聲明（SoA）</a><a href="#pA6" data-n="10"><span>10</span>文件、核准、稽核與改善</a><a href="#pA7" data-n="11"><span>11</span>稽核前（一）：準備度與反向查詢</a><a href="#pA8" data-n="12"><span>12</span>稽核前（二）：模擬抽查</a><div class="gnav-g">路線 B</div><a href="#pB1" data-n="13"><span>13</span>從 Excel 匯入，找出缺口</a><a href="#pB2" data-n="14"><span>14</span>匯入後最常見的缺口</a><div class="gnav-g">路線 C</div><a href="#pC1" data-n="15"><span>15</span>每年一次：建立新年度</a><a href="#pC2" data-n="16"><span>16</span>與去年比較，準備管理審查</a><div class="gnav-g">附錄</div><a href="#pD1" data-n="17"><span>17</span>文件範本：下載、自動帶入與 AI 提示詞</a><a href="#p18" data-n="18"><span>18</span>想做什麼，去哪裡</a></div>
 </nav>
-<div class="gbar"><select id="gSel" aria-label="跳到頁次"><option value="p1">1・封面</option><option value="p2">2・開始前｜先選一條路線</option><option value="p3">3・開始前｜工具裡的導入進度：8 個步驟</option><option value="p4">4・開始前｜三個實用管理模型，在工具的哪裡</option><option value="pA1">5・路線 A｜建立專案，讓總覽帶路</option><option value="pA2">6・路線 A｜看懂總覽：進度與下一步</option><option value="pA3">7・路線 A｜確認風險準則，再新增風險</option><option value="pA4">8・路線 A｜評估與處理一個風險</option><option value="pA5">9・路線 A｜完成適用性聲明（SoA）</option><option value="pA6">10・路線 A｜文件、核准、稽核與改善</option><option value="pA7">11・路線 A｜稽核前（一）：準備度與反向查詢</option><option value="pA8">12・路線 A｜稽核前（二）：模擬抽查</option><option value="pB1">13・路線 B｜從 Excel 匯入，找出缺口</option><option value="pB2">14・路線 B｜匯入後最常見的缺口</option><option value="pC1">15・路線 C｜每年一次：建立新年度</option><option value="pC2">16・路線 C｜與去年比較，準備管理審查</option><option value="pD1">17・附錄｜文件範本：下載、自動帶入與 AI 提示詞</option><option value="p18">18・附錄｜想做什麼，去哪裡</option></select><a href="../docs/user-guide.pdf?v=1.44.0">PDF</a><a href="../">工具</a></div>
+<div class="gbar"><select id="gSel" aria-label="跳到頁次"><option value="p1">1・封面</option><option value="p2">2・開始前｜先選一條路線</option><option value="p3">3・開始前｜工具裡的導入進度：8 個步驟</option><option value="p4">4・開始前｜三個實用管理模型，在工具的哪裡</option><option value="pA1">5・路線 A｜建立專案，讓總覽帶路</option><option value="pA2">6・路線 A｜看懂總覽：進度與下一步</option><option value="pA3">7・路線 A｜確認風險準則，再新增風險</option><option value="pA4">8・路線 A｜評估與處理一個風險</option><option value="pA5">9・路線 A｜完成適用性聲明（SoA）</option><option value="pA6">10・路線 A｜文件、核准、稽核與改善</option><option value="pA7">11・路線 A｜稽核前（一）：準備度與反向查詢</option><option value="pA8">12・路線 A｜稽核前（二）：模擬抽查</option><option value="pB1">13・路線 B｜從 Excel 匯入，找出缺口</option><option value="pB2">14・路線 B｜匯入後最常見的缺口</option><option value="pC1">15・路線 C｜每年一次：建立新年度</option><option value="pC2">16・路線 C｜與去年比較，準備管理審查</option><option value="pD1">17・附錄｜文件範本：下載、自動帶入與 AI 提示詞</option><option value="p18">18・附錄｜想做什麼，去哪裡</option></select><a href="../docs/user-guide.pdf?v=1.44.1">PDF</a><a href="../">工具</a></div>
 <main class="gmain">
 <!-- 1 封面 -->
 <section id="p1" class="page cover" data-n="1">
@@ -144,7 +175,7 @@ body{background:#e6ecea;font-size:9.6pt}
       <div class="r c"><div class="lt">C</div><b>年度維運與顧問</b><span>已通過驗證或同時輔導多家公司。建立新年度、與去年比較、追蹤改善事項。</span></div>
     </div>
   </div>
-  <div class="bottom"><span>coloplay1.github.io/isms-mapper</span><span>對應版本 1.44 ・ 2026 年 10 月</span></div>
+  <div class="bottom"><span>coloplay1.github.io/isms-mapper</span><span>對應版本 1.44.1 ・ 2026 年 12 月</span></div>
 </section>
 
 <!-- 2 怎麼讀 -->
@@ -174,7 +205,7 @@ body{background:#e6ecea;font-size:9.6pt}
   </div>
   <h3>十個分頁各做什麼 <span class="pg" style="font-family:sans-serif;font-weight:400">點分頁名稱可跳到說明頁</span></h3>
   <table class="tight">
-    <tr><th style="width:26mm">分頁</th><th>用途</th><th style="width:30mm">對應條款</th></tr>
+    <tr><th style="width:31mm">分頁</th><th>用途</th><th style="width:28mm">對應條款</th></tr>
     <tr><td><a class="jl" href="#pA1">首頁</a> <span class="pg">p.5</span></td><td>建立新專案、匯入 Excel 或專案檔、預覽範例</td><td>—</td></tr>
     <tr><td><a class="jl" href="#pA2">總覽</a> <span class="pg">p.6</span></td><td>重點數字卡、整體狀況、導入進度（8 步）、下一步建議、熱圖與負責人工作量（含協辦）</td><td>全部</td></tr>
     <tr><td><a class="jl" href="#pA3">風險評鑑</a> <span class="pg">p.7</span></td><td>風險準則、風險登錄、處理計畫、與 SoA 的連動檢查</td><td>6.1.2、6.1.3</td></tr>
@@ -199,13 +230,13 @@ body{background:#e6ecea;font-size:9.6pt}
     <div><i>5</i><b>核准</b>6.1.3 e、f</div><div><i>6</i><b>落實</b>8、附錄 A</div><div><i>7</i><b>稽核</b>4–10、9.2、9.3</div><div><i>8</i><b>改善</b>10</div>
   </div>
   <table style="margin-top:4mm">
-    <tr><th style="width:9mm">步</th><th style="width:44mm">要做的事</th><th>怎樣算完成</th></tr>
+    <tr><th style="width:9mm">步</th><th style="width:48mm">要做的事</th><th>怎樣算完成</th></tr>
     <tr><td>1</td><td>決定驗證範圍與業務特性</td><td>填了驗證範圍，並選擇產業或業務特性</td></tr>
     <tr><td>2</td><td>訂定風險評鑑準則</td><td>在「調整準則」按過「確認並套用」（新專案帶入的預設值不算）</td></tr>
     <tr><td>3</td><td>識別與評估風險</td><td>已確認風險清單涵蓋驗證範圍，且每個風險都有可能性與衝擊分數、沒有待重新評估</td></tr>
     <tr><td>4</td><td>決定風險處理與適用性</td><td>93 項都已判定、不適用的都有理由、風險與 SoA 沒有衝突</td></tr>
     <tr><td>5</td><td>核准 SoA 與處理計畫</td><td>文件管制狀態為「已核准」，需核准的殘餘風險都已由擁有者核准</td></tr>
-    <tr><td>6</td><td>落實控制措施</td><td>適用的控制措施都已實施或已驗證</td></tr>
+    <tr><td>6</td><td>落實控制措施與風險處理計畫</td><td>適用的控制措施都已實施或已驗證，且沒有逾期的風險處理計畫</td></tr>
     <tr><td>7</td><td>條款、內部稽核、管理審查</td><td>條款 4–10 都已實施或已驗證</td></tr>
     <tr><td>8</td><td>改善事項結案</td><td>內部稽核已完成，且改善事項都「已確認有效」</td></tr>
   </table>
@@ -560,7 +591,7 @@ body{background:#e6ecea;font-size:9.6pt}
   <h2>與去年比較，準備管理審查</h2>
   <div class="row">
     <div class="col">
-      <div class="shot"><img src="img/compare.webp" loading="lazy" style="height:118mm;object-fit:cover;object-position:top"></div>
+      <div class="shot"><img src="img/compare.webp" loading="lazy" style="height:110mm;object-fit:cover;object-position:top"></div>
       <p class="cap">年度比較：摘要、前次改善事項、適用性與狀態變化、風險變更、處理計畫追蹤。</p>
     </div>
     <div class="side" style="flex-basis:66mm">

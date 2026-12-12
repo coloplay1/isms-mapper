@@ -2326,7 +2326,7 @@ function renderDocs(){
   const refs=d=>[...d.clauses,...d.controls].map(c=>`<button class="rc" data-open="${c}" data-tip="${c} ${esc((CLAUSE_MAP[c]||ANNEX_MAP[c]||{}).name||"")}">${c}</button>`).join("");
   $("#view-docs").innerHTML=`<h2>ISMS 文件範本</h2>
   <p class="lede">依五層架構整理的通用範本，涵蓋條款 4–10 要求保存的文件化資訊；黃色【】是要依組織修改的地方。範本自行撰寫、不含標準原文，以 <a href="https://github.com/coloplay1/isms-mapper/blob/main/templates/LICENSE.md" target="_blank" rel="noopener">CC BY 4.0</a> 釋出。</p>
-  <div class="dways"><span><b>⬇ 下載空白範本</b>直接編輯使用</span><span><b>✎ 自動帶入</b>公司名稱與專案資料填進 Word</span><span><b>✦ AI 提示詞</b>交給你自己的 AI 服務撰寫草稿</span><span class="note">每份文件按「產生文件」，或用「下載全部」一次處理；資料不會送出</span></div>
+  <div class="dways"><span><b>⬇ 下載空白範本</b>直接編輯使用</span><span><b>✎ 自動帶入</b>公司名稱與專案資料填進 Word 與 Excel</span><span><b>✦ AI 提示詞</b>交給你自己的 AI 服務撰寫草稿</span><span class="note">每份文件按「產生文件」，或用「下載全部」一次處理；資料不會送出</span></div>
   <div class="filters">
     <button class="btn primary" id="docKit">⬇ 下載全部（ZIP）</button>
     <div class="seg" id="docSeg">${[["all","全部"],...(p?[["mine","本專案需要"]]:[]),["req","標準要求的文件"],...DOC_LAYERS.map(l=>[l.id,l.id+" "+l.name])].map(([k,t])=>`<button data-df="${k}" aria-pressed="${docFilter===k}">${t}</button>`).join("")}</div>
